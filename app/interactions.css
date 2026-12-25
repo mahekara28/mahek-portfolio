@@ -1,0 +1,147 @@
+/* Keep the accessible label in one place. Its shadow rolls into view. */
+.md-roll { display:block; overflow:hidden; white-space:nowrap; line-height:1.45; }
+.md-roll > span { display:block; }
+@media (prefers-reduced-motion:no-preference) {
+  :is(.md-about-links a,.md-shortcut):is(:hover,:focus-visible) .md-roll > span {
+    animation:md-roll .4s var(--ease-out);
+  }
+  .md-paper-view > :is(.md-eyebrow,h1,.md-intro), .md-article-header, .md-contact > div, .md-contact-links {
+    animation:md-rise .4s var(--ease-out) backwards;
+  }
+  .md-paper-view > h1 { animation-delay:45ms; }
+  .md-paper-view > .md-intro { animation-delay:90ms; }
+  .md-contact > div { animation-delay:135ms; }
+  .md-contact-links { animation-delay:180ms; }
+  .md-post { animation:md-slide-line .45s .1s var(--ease-out) backwards; }
+  .md-project { animation:md-develop .55s .1s var(--ease-out) backwards; }
+  .md-post:nth-child(2), .md-project:nth-child(2) { animation-delay:.16s; }
+  .md-post:nth-child(n+3), .md-project:nth-child(n+3) { animation-delay:.22s; }
+  details[open] > :not(summary) { animation:md-rise .28s var(--ease-out); }
+}
+@keyframes md-draw-rule { from { transform:scaleX(0); } }
+@keyframes md-roll {
+  from { transform:translateY(0); text-shadow:0 1.45em currentColor; }
+  to { transform:translateY(-100%); text-shadow:0 1.45em currentColor; }
+}
+@keyframes md-rise { from { opacity:0; transform:translateY(9px); } }
+
+/* An underline stays visible even before the colored stroke draws in. */
+:is(.md-project-links,.md-contact-links,.md-project-details,.md-article-nav,.md-article-body) a:not(:has(img)),
+.md-email, .md-rest-return, .text-link {
+  text-decoration:underline 1px color-mix(in srgb,currentColor 48%,transparent);
+  text-underline-offset:4px;
+  background:linear-gradient(var(--accent),var(--accent)) no-repeat 0 100% / 0 1px;
+  transition:background-size .32s var(--ease-out),color .25s,text-decoration-color .2s;
+}
+:is(.md-project-links,.md-contact-links,.md-project-details,.md-article-nav,.md-article-body) a:not(:has(img)):is(:hover,:focus-visible),
+:is(.md-email,.md-rest-return,.text-link):is(:hover,:focus-visible) {
+  background-size:100% 1px;
+  text-decoration-color:transparent;
+  color:var(--accent);
+}
+.md-article-toc a { transition:color .2s,background-color .2s,border-color .2s; }
+.md-article-toc a:is(:hover,:focus-visible) { color:var(--accent); border-color:currentColor; background:var(--hover); }
+.md-article-body h2, .md-project h2, summary, .md-window-title { transition:color .2s; }
+:is(.md-article-body h2,summary):is(:hover,:focus-visible),
+.md-project:is(:hover,:focus-within) h2, .md-window-drag:is(:hover,:focus-visible) .md-window-title { color:var(--accent); }
+.md-theme-toggle svg, .md-reset-layout svg, .md-window-control span { transition:transform .38s var(--spring); }
+.md-window-control svg { transition:opacity .16s; }
+.icon-button { transition:color .2s,background-color .2s; border-radius:8px; }
+.icon-button:is(:hover,:focus-visible) { color:var(--accent); background:var(--hover); }
+.md-post h2 span, .md-project h2 a {
+  background:linear-gradient(currentColor,currentColor) no-repeat left bottom / 0 1px;
+  transition:color .25s,background-size .38s var(--ease-out);
+  box-decoration-break:clone;
+  -webkit-box-decoration-break:clone;
+}
+.md-post:is(:hover,:focus-visible) h2 span, .md-project h2 a:is(:hover,:focus-visible) {
+  color:var(--accent);
+  background-size:100% 1px;
+}
+.md-post:is(:hover,:focus-visible) { background-color:var(--hover); }
+.md-post-read svg, .md-demo-link svg { transition:transform .35s var(--spring); }
+.md-demo-link { transition:color .25s; }
+.md-demo-link:is(:hover,:focus-visible) { color:var(--accent); }
+
+@media (prefers-reduced-motion:no-preference) {
+  .md-eyebrow::before {
+    transform-origin:left;
+    animation:md-draw-rule .55s var(--ease-out);
+  }
+  .md-post:is(:hover,:focus-visible) .md-post-read svg { transform:translateX(6px); }
+  .md-project-cover:is(:hover,:focus-visible) img { transform:scale(1.035); }
+  .md-demo-link:is(:hover,:focus-visible) svg { transform:scale(1.2); }
+
+  .md-window-control:is(:hover,:focus-visible) span { transform:scale(1.18); }
+  .md-theme-toggle:is(:hover,:focus-visible) svg { transform:rotate(35deg); }
+  .md-reset-layout:is(:hover,:focus-visible) svg { transform:rotate(-70deg); }
+}
+
+/* Let rows settle into place as they cross the lower window edge. */
+@supports (animation-timeline:view()) {
+  @media screen and (prefers-reduced-motion:no-preference) {
+    .md-post-content, .md-project-body, .md-article-body h2 {
+      animation:md-in-view linear both;
+      animation-timeline:view(block);
+      animation-range:entry 0% entry 68px;
+    }
+    .md-post:is(:focus-visible,:hover) .md-post-content,
+    .md-project:focus-within .md-project-body {
+      animation:none;
+    }
+  }
+}
+@keyframes md-in-view { from { opacity:.65; translate:0 7px; } to { opacity:1; translate:0; } }
+
+@media (prefers-reduced-motion:no-preference) {
+  .md-shortcut[data-open=about]:is(:hover,:focus-visible) .md-app-icon { animation:md-home-bounce .52s var(--spring); }
+  .md-shortcut[data-open=writing]:is(:hover,:focus-visible) .md-app-icon { transform:rotate(-9deg) translateY(-4px); }
+  .md-shortcut[data-open=projects]:is(:hover,:focus-visible) .md-app-icon { transform:perspective(180px) rotateX(-18deg) scale(1.1); }
+  .md-shortcut[data-open=contact]:is(:hover,:focus-visible) .md-app-icon { transform:translate(3px,-4px) rotate(6deg); }
+
+}
+@keyframes md-home-bounce { 45% { transform:translateY(-6px); } 75% { transform:translateY(-1px); } }
+@keyframes md-print-line { from { clip-path:inset(-5% 100% -5% 0); } to { clip-path:inset(-5% 0 -5% 0); } }
+@keyframes md-slide-line { from { opacity:0; transform:translateX(-12px); } }
+@keyframes md-develop { from { opacity:0; transform:perspective(900px) rotateX(4deg) translateY(15px) scale(.975); } }
+
+/* Only the open window changes screens. The title bar and folders stay live. */
+.md-window-content { background:var(--window); }
+@media (prefers-reduced-motion:no-preference) {
+  .md-window { view-transition-name:portfolio-frame; }
+  ::view-transition-group(portfolio-frame), ::view-transition-group(portfolio-screen) {
+    animation-duration:.34s;
+    animation-timing-function:var(--ease-out);
+  }
+  ::view-transition-old(portfolio-frame) { animation:none; opacity:0; }
+  ::view-transition-new(portfolio-frame) { animation:none; height:100%; }
+  ::view-transition-group(portfolio-screen) { overflow:clip; border-radius:0 0 11px 11px; }
+  ::view-transition-image-pair(portfolio-screen) { isolation:isolate; background:var(--window); }
+  ::view-transition-old(portfolio-screen), ::view-transition-new(portfolio-screen) {
+    height:100%;
+    object-fit:cover;
+    object-position:left top;
+    mix-blend-mode:normal;
+    animation-duration:.34s;
+    animation-timing-function:cubic-bezier(.28,.67,.17,1);
+    animation-fill-mode:both;
+  }
+  ::view-transition-old(portfolio-screen) { animation-name:md-screen-out; }
+  ::view-transition-new(portfolio-screen) { animation-name:md-screen-in; }
+  ::view-transition-old(.md-backward) { animation-name:md-screen-back-out; }
+  ::view-transition-new(.md-backward) { animation-name:md-screen-back-in; }
+  ::view-transition-old(root) { animation:none; opacity:0; }
+  ::view-transition-new(root) { animation:none; }
+  @supports not (view-transition-name:screen) {
+    .md-window:not([data-maximized=true]) { transition:max-width .34s var(--ease-out),max-height .34s var(--ease-out); }
+    .md-window-content > .md-paper-view { animation:md-screen-in .32s var(--ease-out) backwards; }
+  }
+}
+@keyframes md-screen-out { to { translate:-6% 0; opacity:.25; } }
+@keyframes md-screen-in { from { translate:5% 0; clip-path:inset(0 0 0 95%); } to { translate:0; clip-path:inset(0); } }
+@keyframes md-screen-back-out { to { translate:6% 0; opacity:.25; } }
+@keyframes md-screen-back-in { from { translate:-5% 0; clip-path:inset(0 95% 0 0); } to { translate:0; clip-path:inset(0); } }
+@media (prefers-reduced-motion:reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation:none !important; }
+  ::view-transition-old(*) { opacity:0; }
+}

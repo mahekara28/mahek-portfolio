@@ -95,7 +95,7 @@ try {
   assert.deepEqual(await page.locator(".md-app-icon").evaluateAll(icons => icons.map(icon => ({
     artwork: icon.outerHTML, width: icon.getBoundingClientRect().width, height: icon.getBoundingClientRect().height,
   }))), originalIcons, "Theme switching preserves the existing icon artwork and dimensions");
-  await layout("home / desktop / soft ivory");
+  await layout("home / desktop / light");
   await page.screenshot({ path: ".qa/desktop-home-light.png", fullPage: true });
   await folders().getByRole("link", { name: "Writing", exact: true }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
@@ -174,7 +174,7 @@ try {
   await expect(page.getByRole("img", { name: /A little room for curiosity/ })).toBeVisible();
   await page.screenshot({ path: ".qa/desktop-closed.png", fullPage: true, animations: "disabled" });
   await appearance("light");
-  await layout("closed desktop / soft ivory");
+  await layout("closed desktop / light");
   await page.screenshot({ path: ".qa/desktop-closed-light.png", fullPage: true, animations: "disabled" });
   await appearance("dark");
   await folders().getByRole("link", { name: "Writing", exact: true }).focus();
@@ -401,10 +401,12 @@ try {
   assert.equal(await page.evaluate(() => document.getAnimations().filter(animation => animation.playState === "running").length), 0);
   await page.getByRole("button", { name: "Minimize window", exact: true }).click();
   await expect(page.getByRole("img", { name: /A little room for curiosity/ })).toBeVisible();
-  assert.equal(await page.evaluate(() => document.getAnimations().filter(animation => animation.playState === "running").length), 0, "Desktop sketch respects reduced motion");
+  assert.equal(await page.evaluate(() => document.getAnimations().filter(animation => animation.playState === "running").length), 0, "Closed desktop respects reduced motion");
   await page.getByRole("link", { name: "Back to my introduction" }).click();
   await expect(page.locator(".md-window")).toBeVisible();
   await page.getByRole("link", { name: "Close window", exact: true }).click();
+  await expect(page).toHaveURL(baseURL + "/desktop");
+  await expect(page.locator(".md-window")).toHaveCount(0);
   await layout("closed desktop / mobile / reduced motion");
   await page.screenshot({ path: ".qa/mobile-closed.png", fullPage: true });
   await page.getByRole("link", { name: "Back to my introduction" }).click();

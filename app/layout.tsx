@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
+import "./interactions.css";
 import { DesktopShell } from "./components/site-shell";
 import { ThemeProvider } from "./theme-provider";
 

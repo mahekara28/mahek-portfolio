@@ -70,9 +70,9 @@ export function DesktopShell({ children }: { children: ReactNode }) {
       <a className="skip-link" href={minimized ? "#desktop-main" : "#main"}>Skip to content</a>
       <p className="sr-only" id="window-move-help">Drag the title bar to move the window. When this title is focused, use arrow keys to move, or Shift and arrow keys for smaller steps. Double-click to maximize or restore.</p>
       <header className="md-menubar" inert={maximized}>
-        <Link className="md-desktop-name" href="/" aria-label="Mahek’s introduction" title="Mahek Ara" onClick={reveal}>
+        <Link className="md-desktop-name" href="/" transitionTypes={["folder-back"]} aria-label="Mahek’s introduction" title="Mahek Ara" onClick={reveal}>
           <BrandMark />
-          <span className="md-desktop-label">Mahek’s desktop</span>
+          <span className="md-desktop-label">mahek@desktop</span>
         </Link>
         <div className="md-menu-actions">
           <button className="md-theme-toggle" type="button" onClick={toggleTheme} aria-label="Switch color theme">
@@ -92,10 +92,11 @@ export function DesktopShell({ children }: { children: ReactNode }) {
       </header>
       <div className="md-workspace" ref={workspace}>
         <nav className="md-shortcuts" aria-label="Desktop folders" ref={navigation} inert={maximized}>
-          {folders.map(({ href, label, kind }) => (
+          {folders.map(({ href, label, kind }, index) => (
             <Link key={kind} href={href} className="md-shortcut" data-open={kind} draggable={false}
+              transitionTypes={current && index < folders.indexOf(current) ? ["folder-back"] : undefined}
               aria-current={!closed && !minimized && current?.href === href ? "page" : undefined} onClick={reveal}>
-              <DesktopIcon kind={kind} /><span>{label}</span>
+              <DesktopIcon kind={kind} /><span><span className="md-roll"><span>{label}</span></span></span>
             </Link>
           ))}
         </nav>
@@ -115,7 +116,7 @@ export function DesktopShell({ children }: { children: ReactNode }) {
                 </button>
               </div>
               <button className="md-window-drag" type="button" aria-label="Move window" aria-describedby="window-move-help" {...arrangement.handle("window", !maximized)} onDoubleClick={() => setExpanded(value => !value)}>
-                <span className="md-window-title"><span className="md-title-grip" aria-hidden="true" />{current?.label ?? "A little detour"}</span>
+                <span className="md-window-title"><span className="md-title-grip" aria-hidden="true" />~/{current?.href === "/" ? "about" : current?.href.slice(1) ?? "404"}</span>
               </button>
             </header>
             <WindowContent>{children}</WindowContent>
@@ -123,9 +124,9 @@ export function DesktopShell({ children }: { children: ReactNode }) {
         </>}
       </div>
       <footer className="md-desk-footer" inert={maximized}>
-        <p>Made by Mahek. Still tinkering.</p>
+        <p>Built by Mahek Ara</p>
         <div className="md-desktop-actions">
-          {minimized && <button className="md-resume-window" onClick={() => { reveal(); requestAnimationFrame(() => maximizeControl.current?.focus()); }}>Open {current?.label ?? "window"}</button>}
+          {minimized && <button className="md-reopen-window" onClick={() => { reveal(); requestAnimationFrame(() => maximizeControl.current?.focus()); }}>Open {current?.label ?? "window"}</button>}
           <button className="md-reset-layout" onClick={arrangement.reset} title="Reset the window position"><RotateCcw size={13} aria-hidden="true" /> Reset window</button>
         </div>
       </footer>
