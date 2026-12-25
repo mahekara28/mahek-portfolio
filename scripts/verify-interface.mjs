@@ -47,7 +47,7 @@ try {
   // About should fit rather than hiding its links below an inner scrollbar.
   for (const viewport of [
     { width: 1440, height: 900 }, { width: 1366, height: 768 },
-    { width: 665, height: 532 }, { width: 844, height: 390 },
+    { width: 1024, height: 720 }, { width: 698, height: 549 }, { width: 665, height: 532 }, { width: 844, height: 390 },
     { width: 390, height: 844 }, { width: 360, height: 640 },
     { width: 320, height: 568 },
   ]) {
@@ -60,11 +60,40 @@ try {
     const linksBox = await page.locator(".md-about-links").boundingBox();
     assert(linksBox.y >= bounds.y && linksBox.y + linksBox.height <= bounds.y + bounds.height + 1, "About links stay inside the window");
     await expect(page.locator(".md-signature")).toBeInViewport();
+    const pet = await page.locator("[data-eating]").boundingBox();
+    const imageBox = await page.locator(".md-photo-print").boundingBox();
+    assert(pet.x > imageBox.x + imageBox.width / 2 && pet.x + pet.width <= bounds.x + bounds.width, "Pip sits on the right of the photo inside the window");
     if (viewport.width === 320) await page.screenshot({ path: ".qa/about-small-phone.png", animations: "disabled" });
     if (viewport.width === 360) await page.screenshot({ path: ".qa/about-phone.png", animations: "disabled" });
     if (viewport.width === 665) await page.screenshot({ path: ".qa/about-short-window.png", animations: "disabled" });
   }
   await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(page.getByText("ASCII", { exact: true })).toHaveCount(0);
+  const greeting = page.locator("main audio");
+  await expect(greeting).toHaveAttribute("src", "/audio/pip-hi.wav");
+  assert(await greeting.evaluate(clip => clip.paused && !clip.autoplay && !clip.currentTime));
+  for (const phrase of ["AI agents", "voice AI", "devtools", "human API between two AIs"]) {
+    await expect(page.locator(".md-bio")).toContainText(phrase);
+  }
+  assert((await page.locator(".md-bio").innerText()).split(/\s+/).length < 45);
+  const panda = page.getByRole("button", { name: "Feed Pip bamboo" });
+  await page.locator(".md-photo-print").focus();
+  await page.keyboard.press("Enter");
+  await expect(panda).toHaveAttribute("data-eating", "true");
+  await expect.poll(() => greeting.evaluate(clip => clip.currentTime)).toBeGreaterThan(0);
+  await expect(panda).toHaveAttribute("data-phase", "munch");
+  await page.screenshot({ path: ".qa/panda.png" });
+  await expect(panda).toHaveAttribute("data-eating", "false");
+  assert(await greeting.evaluate(clip => clip.ended && clip.duration < 1));
+  await panda.focus();
+  await page.keyboard.press("Enter");
+  await expect(panda).toHaveAttribute("data-eating", "true");
+  await page.getByRole("link", { name: "Get in touch" }).click();
+  await expect(page).toHaveURL(baseURL + "/contact");
+  await folders().getByRole("link", { name: "About me" }).click();
+  await expect(page).toHaveURL(baseURL + "/");
+  await expect(page.locator(".md-welcome")).toHaveCount(0);
+  await visit("/");
   const photo = page.locator(".md-photo-print");
   const restingPhoto = await photo.evaluate(el => getComputedStyle(el).transform);
   await page.locator(".md-portrait-composition").hover();
@@ -379,6 +408,13 @@ try {
   const touchContext = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   const touchPage = await touchContext.newPage();
   await touchPage.goto(baseURL + "/", { waitUntil: "networkidle" });
+  const mobilePanda = touchPage.getByRole("button", { name: "Feed Pip bamboo" });
+  await touchPage.locator(".md-photo-print img").tap();
+  await expect(mobilePanda).toHaveAttribute("data-eating", "true");
+  await expect.poll(() => touchPage.locator("main audio").evaluate(clip => clip.currentTime)).toBeGreaterThan(0);
+  await expect(mobilePanda).toHaveAttribute("data-eating", "false");
+  await mobilePanda.tap();
+  await expect(mobilePanda).toHaveAttribute("data-eating", "true");
   const touchIcon = touchPage.locator('[data-open="contact"]');
   const touchStart = await touchIcon.boundingBox();
   const touchClient = await touchContext.newCDPSession(touchPage);
