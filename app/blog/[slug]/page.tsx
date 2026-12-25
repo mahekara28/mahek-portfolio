@@ -4,6 +4,7 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { CopyButton } from "../../components/article-tools";
 import { ArticleDiagram } from "../../components/article-diagram";
+import { NoteGlyph } from "../../components/note-glyph";
 import { ArticleContents } from "../../components/article-contents";
 import { RecordedRelayDemo } from "../../components/recorded-relay-demo";
 import { AgentLatencyAnimation } from "../../components/agent-latency-animation";
@@ -26,7 +27,7 @@ function ArticleBlockView({ block }: { block: NoteBlock }) {
     case "heading": return <h3>{block.text}</h3>;
     case "list": return <ul>{block.items.map(item => <li key={item}>{inlineText(item)}</li>)}</ul>;
     case "numbered": return <ol>{block.items.map(item => <li key={item}>{inlineText(item)}</li>)}</ol>;
-    case "table": return <div className="md-article-table-wrap"><table className="md-article-table"><thead><tr>{block.columns.map(column => <th scope="col" key={column}>{column}</th>)}</tr></thead><tbody>{block.rows.map(row => <tr key={row[0]}>{row.map((cell, index) => index === 0 ? <th scope="row" key={index}>{cell}</th> : <td key={index}>{cell}</td>)}</tr>)}</tbody></table></div>;
+    case "table": return <div className="md-article-table-wrap" tabIndex={0} role="region" aria-label={`${block.columns[0]} table, scroll horizontally on small screens`}><table className="md-article-table"><thead><tr>{block.columns.map(column => <th scope="col" key={column}>{column}</th>)}</tr></thead><tbody>{block.rows.map(row => <tr key={row[0]}>{row.map((cell, index) => index === 0 ? <th scope="row" key={index}>{cell}</th> : <td key={index}>{cell}</td>)}</tr>)}</tbody></table></div>;
     case "probability-chart": return <ReliabilityChart image={block} />;
     case "animated-image": return <ReliabilityLoop image={block} animation={block.animation} />;
     case "image": return <figure className="md-readme-architecture">
@@ -58,11 +59,12 @@ export default async function NotePage({ params }: { params: Promise<{ slug: str
   return (
     <main id="main" className="md-paper-view md-article" tabIndex={-1}>
       <nav className="md-article-nav" aria-label="Article navigation">
-        <Link href="/blog">Back to writing</Link>
+        <Link href="/blog" transitionTypes={["folder-back"]}>Back to writing</Link>
         <CopyButton label="Copy article link" />
       </nav>
       <article className="md-article-layout">
         <header className="md-article-header">
+          <NoteGlyph slug={note.slug} />
           <p className="md-eyebrow">{note.topic}</p>
           <h1>{note.title}</h1>
           <p className="md-article-deck">{note.italicDescription ? <em>{note.description}</em> : note.description}</p>

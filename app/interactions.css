@@ -93,16 +93,89 @@
 }
 @keyframes md-in-view { from { opacity:.65; translate:0 7px; } to { opacity:1; translate:0; } }
 
+/* Follow the article's inner scrollbar, including when the window is maximized. */
+@supports (timeline-scope: --reading) and (animation-timeline: scroll()) {
+  @media screen and (prefers-reduced-motion:no-preference) {
+    .md-window:has(.md-article) { timeline-scope:--reading; }
+    .md-window-content:has(.md-article) { scroll-timeline:--reading block; }
+    .md-window:has(.md-article) .md-window-bar::after {
+      content:"";
+      position:absolute;
+      inset:auto 0 -1px;
+      height:2px;
+      transform-origin:left;
+      background:linear-gradient(90deg,var(--accent),var(--warm));
+      animation:md-reading linear both;
+      animation-timeline:--reading;
+    }
+  }
+}
+@keyframes md-reading { from { transform:scaleX(0); } to { transform:scaleX(1); } }
+
+/* Writing. Draw a different diagram for each entry and repeat it on the article. */
+.md-note-paper {
+  color:var(--accent);
+  stroke-width:1.5;
+  transition:transform .4s var(--spring);
+}
+.md-post { position:relative; }
+.md-post::before {
+  content:"";
+  position:absolute;
+  inset:14px auto 14px -6px;
+  width:2px;
+  background:var(--accent);
+  transform:scaleY(0);
+  transform-origin:top;
+  transition:transform .42s var(--ease-out);
+}
+.md-post:is(:hover,:focus-visible)::before { transform:scaleY(1); }
+.md-post .md-note-paper { margin-top:2px; }
+.md-article-header .md-note-paper { margin-bottom:16px; }
+.md-article-header h1 { transition:color .3s; }
+.md-article-header h1:hover { color:var(--accent); }
+.md-article-body h2 { position:relative; }
+.md-article-body h2::before {
+  content:"";
+  position:absolute;
+  left:-12px;
+  top:.2em;
+  width:2px;
+  height:.9em;
+  background:var(--accent);
+  transform:scaleY(0);
+  transition:transform .34s var(--ease-out);
+}
+.md-article-body h2:hover::before { transform:scaleY(1); }
+@media (max-width:700px) {
+  .md-post .md-note-paper { display:inline-block; margin:0 0 8px; width:36px; height:26px; }
+  .md-post::before { left:-10px; }
+}
+
 @media (prefers-reduced-motion:no-preference) {
   .md-shortcut[data-open=about]:is(:hover,:focus-visible) .md-app-icon { animation:md-home-bounce .52s var(--spring); }
   .md-shortcut[data-open=writing]:is(:hover,:focus-visible) .md-app-icon { transform:rotate(-9deg) translateY(-4px); }
   .md-shortcut[data-open=projects]:is(:hover,:focus-visible) .md-app-icon { transform:perspective(180px) rotateX(-18deg) scale(1.1); }
   .md-shortcut[data-open=contact]:is(:hover,:focus-visible) .md-app-icon { transform:translate(3px,-4px) rotate(6deg); }
 
+  .md-writing-view > h1 { animation:md-print-line .65s var(--ease-out) backwards; }
+  .md-post:is(:hover,:focus-visible) .md-note-paper { transform:scale(1.09) translateY(-2px); }
+  .md-post:is(:hover,:focus-visible) .md-note-trace, .md-article-header .md-note-trace {
+    stroke-dasharray:1;
+    animation:md-ink .65s var(--ease-out) backwards;
+  }
+  .md-article-header:hover .md-note-trace { animation:md-retrace .6s var(--ease-out); }
+  .md-article-toc { animation:md-rail .48s .14s var(--ease-out) backwards; }
+  .md-article-toc a span { transition:transform .3s var(--spring); }
+  .md-article-toc a:is(:hover,:focus-visible) span { transform:translateX(3px); }
+
 }
 @keyframes md-home-bounce { 45% { transform:translateY(-6px); } 75% { transform:translateY(-1px); } }
 @keyframes md-print-line { from { clip-path:inset(-5% 100% -5% 0); } to { clip-path:inset(-5% 0 -5% 0); } }
+@keyframes md-ink { from { stroke-dashoffset:1; } }
+@keyframes md-retrace { from { stroke-dashoffset:-1; } }
 @keyframes md-slide-line { from { opacity:0; transform:translateX(-12px); } }
+@keyframes md-rail { from { opacity:0; translate:12px 0; } }
 @keyframes md-develop { from { opacity:0; transform:perspective(900px) rotateX(4deg) translateY(15px) scale(.975); } }
 
 /* Only the open window changes screens. The title bar and folders stay live. */

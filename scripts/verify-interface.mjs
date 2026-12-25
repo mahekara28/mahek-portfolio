@@ -187,6 +187,11 @@ try {
   await expect(page).toHaveURL(baseURL + "/blog");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await expect(page.locator(".md-post")).toHaveCount(notes.length);
+  await expect(page.locator(".md-post .md-note-trace")).toHaveCount(notes.length);
+  await page.locator(".md-window-content").focus();
+  await page.keyboard.press("Tab");
+  await expect(page.locator(".md-post").first()).toBeFocused();
+  await expect(page.locator(".md-note-trace").first()).toHaveCSS("animation-name", "md-ink");
   await expect(page.locator('.md-post[href="/blog/agent-latency"]')).toContainText("The Model Was Fast. Why Did the Agent Take 12 Seconds?");
   await expect(page.locator('.md-post[href*="notion"]')).toHaveCount(0);
   await page.screenshot({ path: ".qa/writing-updated.png", fullPage: true });
