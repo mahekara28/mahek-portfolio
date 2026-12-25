@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import "./globals.css";
 import "./intro.css";
 import "./interactions.css";
+import "./welcome.css";
 import { DesktopShell } from "./components/site-shell";
 import { ThemeProvider } from "./theme-provider";
 

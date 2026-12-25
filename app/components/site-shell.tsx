@@ -10,6 +10,7 @@ import { DesktopIcon, type DesktopIconKind } from "./desktop-icon";
 import { BrandMark } from "./brand-mark";
 import { DesktopRest } from "./desktop-rest";
 import { DesktopGrid } from "./desktop-grid";
+import { DesktopIntro } from "./desktop-intro";
 import { useDesktopArrangement } from "./use-desktop-arrangement";
 import { useTheme } from "../theme-provider";
 
@@ -66,6 +67,7 @@ export function DesktopShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="desktop" data-maximized={maximized} data-dragging={Boolean(arrangement.dragging)}>
+      <DesktopIntro />
       <DesktopGrid />
       <a className="skip-link" href={minimized ? "#desktop-main" : "#main"}>Skip to content</a>
       <p className="sr-only" id="window-move-help">Drag the title bar to move the window. When this title is focused, use arrow keys to move, or Shift and arrow keys for smaller steps. Double-click to maximize or restore.</p>

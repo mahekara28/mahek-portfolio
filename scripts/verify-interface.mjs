@@ -30,6 +30,7 @@ async function appearance(theme) {
 async function visit(route) {
   const response = await page.goto(baseURL + route, { waitUntil: "networkidle" });
   assert.equal(response.status(), 200, route);
+  await expect(page.locator(".md-welcome")).toHaveCount(0);
   await expect(page.locator("h1")).toHaveCount(1);
   await page.evaluate(() => document.fonts.ready);
   await expect(page.locator("html")).toHaveAttribute("data-theme", expectedTheme);
@@ -43,6 +44,18 @@ async function layout(label) {
   console.log(label + ": " + axe.violations.length + " accessibility issues");
 }
 try {
+  const intro = page.getByRole("button", { name: "Skip intro" });
+  await page.goto(baseURL + "/", { waitUntil: "domcontentloaded" });
+  await expect(intro).toBeVisible();
+  await expect(intro).toBeHidden();
+  await expect(folders()).toBeVisible();
+  await expect(page.locator(".md-window")).toBeVisible();
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await expect(intro).toHaveAttribute("data-aligned", "true");
+  await intro.press("Escape");
+  await expect(intro).toBeHidden();
+  await expect(page).toHaveURL(baseURL + "/");
+  await expect(page.locator(".md-window")).toBeVisible();
   await visit("/");
   // About should fit rather than hiding its links below an inner scrollbar.
   for (const viewport of [
@@ -408,6 +421,9 @@ try {
   const touchContext = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   const touchPage = await touchContext.newPage();
   await touchPage.goto(baseURL + "/", { waitUntil: "networkidle" });
+  const touchIntro = touchPage.getByRole("button", { name: "Skip intro" });
+  if (await touchIntro.isVisible()) await touchIntro.tap();
+  await expect(touchIntro).toBeHidden();
   const mobilePanda = touchPage.getByRole("button", { name: "Feed Pip bamboo" });
   await touchPage.locator(".md-photo-print img").tap();
   await expect(mobilePanda).toHaveAttribute("data-eating", "true");
@@ -458,6 +474,9 @@ try {
   await layout("404 / mobile");
   const noScript = await browser.newContext({ javaScriptEnabled: false });
   const staticPage = await noScript.newPage();
+  await staticPage.goto(baseURL + "/");
+  await expect(staticPage.locator(".md-welcome")).toBeHidden();
+  await expect(staticPage.locator(".md-window")).toBeVisible();
   await staticPage.goto(baseURL + "/blog");
   await staticPage.locator(".md-post").first().click();
   await expect(staticPage.locator("h1")).toHaveText(notes[0].title);

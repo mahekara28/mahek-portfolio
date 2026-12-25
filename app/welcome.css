@@ -1,0 +1,172 @@
+/* Two halves of the desktop grid part while the name becomes the page heading. */
+.md-welcome { display:none; }
+@media screen and (scripting:enabled) and (prefers-reduced-motion:no-preference) {
+  .desktop:has(> .md-welcome) {
+    --part-at:1.02s;
+    --glide:cubic-bezier(.68,0,.17,1);
+  }
+  .md-welcome {
+    display:grid;
+    position:absolute;
+    inset:0;
+    z-index:30;
+    width:100%;
+    height:100%;
+    padding:0;
+    border:none;
+    isolation:isolate;
+    place-items:center;
+    background:none;
+    color:var(--desk-text);
+    overflow:hidden;
+    animation:md-boot 2s both;
+  }
+  .md-welcome:focus-visible { outline-offset:-5px; }
+  .md-welcome::before, .md-welcome::after {
+    content:"";
+    position:absolute;
+    inset:0;
+    z-index:-1;
+    background:
+      radial-gradient(ellipse at center,var(--haze),transparent 64%),
+      linear-gradient(var(--desk-grid) 1px,transparent 1px) 0 0/48px 48px,
+      linear-gradient(90deg,var(--desk-grid) 1px,transparent 1px) 0 0/48px 48px,
+      var(--desk);
+    clip-path:inset(0 calc(50% - 1px) 0 0);
+    animation:md-part .78s var(--glide) var(--part-at) both;
+    --travel:-52%;
+  }
+  .md-welcome::after {
+    clip-path:inset(0 0 0 50%);
+    --travel:52%;
+  }
+  .md-welcome-center {
+    position:relative;
+    display:grid;
+    justify-items:center;
+    gap:clamp(12px,2.1vh,23px);
+  }
+  .md-welcome-center::before {
+    content:"";
+    position:absolute;
+    z-index:-1;
+    inset:-28% -26%;
+    background:radial-gradient(circle,var(--accent) .9px,transparent 1.1px) center / 14px 14px;
+    mask-image:radial-gradient(ellipse,transparent 23%,#000 46%,transparent 73%);
+    opacity:.14;
+    animation:md-clear .34s ease-in var(--part-at) forwards;
+  }
+  .md-welcome-mark {
+    width:clamp(34px,6.4vmin,56px);
+    height:auto;
+    overflow:visible;
+    animation:md-lift .42s ease-in var(--part-at) forwards;
+  }
+  :root[data-theme=light] .md-welcome-mark {
+    --bloom-petal:#5d734c;
+    --bloom-small:#91a47c;
+  }
+  .md-welcome-mark .md-bloom-petal {
+    transform-origin:32px 32px;
+    animation:md-bud .46s var(--spring) calc(var(--petal) * 34ms) backwards;
+  }
+  .md-welcome-mark :is(.md-bloom-center,.md-bloom-glint) {
+    transform-origin:center;
+    animation:md-bud .28s var(--ease-out) backwards;
+  }
+  .md-welcome-name {
+    display:block;
+    position:relative;
+    white-space:nowrap;
+    font:430 clamp(40px,min(16vw,19vh),112px)/1.08 var(--signature),Georgia,serif;
+    letter-spacing:-.045em;
+    word-spacing:.105em;
+    animation:md-clear .45s ease-in var(--part-at) forwards;
+  }
+  .md-welcome-name > span { display:inline-block; }
+  .md-welcome-name > span:first-child { animation:md-first-word .64s var(--ease-out) backwards; }
+  .md-welcome-name > span:nth-child(2) { animation:md-last-word .6s .12s var(--ease-out) backwards; }
+  .md-welcome-period {
+    width:.114em;
+    height:.114em;
+    margin-left:.047em;
+    border-radius:50%;
+    background:var(--accent);
+    animation:md-period .39s var(--spring) .47s backwards;
+  }
+  .md-welcome[data-aligned] .md-welcome-name {
+    animation:md-land .84s var(--glide) var(--part-at) both;
+  }
+  /* Keep the target still for measurement. If hydration is unavailable, the
+     alternate exit above clears the intro with the title already visible. */
+  .md-welcome ~ .md-workspace .md-signature { animation-duration:1ms; animation-delay:0s; }
+  .md-welcome[data-aligned] ~ .md-workspace .md-signature { visibility:hidden; }
+  .md-welcome-role {
+    display:flex;
+    align-items:center;
+    gap:9px;
+    font:400 clamp(10px,1.4vw,14px)/1.6 "Plex Mono",monospace;
+    text-transform:uppercase;
+    letter-spacing:.105em;
+    color:var(--accent);
+    animation:md-lower .35s ease-in var(--part-at) forwards;
+  }
+  .md-welcome-role svg { animation:md-first-word .35s var(--ease-out) .21s backwards; }
+  .md-welcome-role span { animation:md-reveal-role .46s steps(19,end) .38s backwards; }
+  .md-welcome-skip {
+    position:absolute;
+    right:clamp(18px,3vw,42px);
+    bottom:max(12px,env(safe-area-inset-bottom));
+    min-height:48px;
+    display:flex;
+    align-items:center;
+    gap:9px;
+    font:400 12px/1.5 "Plex Mono",monospace;
+    color:var(--desk-muted);
+    transition:color .22s;
+    animation:md-clear .25s ease var(--part-at) forwards;
+  }
+  .md-welcome-skip svg { transition:translate .3s var(--ease-out); }
+  .md-welcome-skip:hover { color:var(--desk-text); }
+  .md-welcome-skip:hover svg { translate:5px 0; }
+  .md-welcome ~ .md-workspace .md-window {
+    animation:md-screen-open .77s var(--glide) var(--part-at) backwards;
+  }
+  .md-welcome ~ .md-workspace .md-introduction > :not(h1),
+  .md-welcome ~ .md-workspace .md-portrait-composition {
+    animation-delay:1.39s;
+  }
+  .md-welcome ~ .md-menubar { animation:md-chrome .46s var(--ease-out) 1.48s backwards; }
+  .md-welcome ~ .md-workspace .md-shortcut {
+    animation:md-icon-in .33s var(--ease-out) calc(1.5s + var(--folder-delay,0s)) backwards;
+  }
+  .md-welcome ~ .md-workspace .md-shortcut:nth-child(2) { --folder-delay:.045s; }
+  .md-welcome ~ .md-workspace .md-shortcut:nth-child(3) { --folder-delay:.09s; }
+  .md-welcome ~ .md-workspace .md-shortcut:nth-child(4) { --folder-delay:.135s; }
+  .md-welcome ~ .md-desk-footer { animation:md-settle .4s var(--ease-out) 1.5s backwards; }
+}
+@keyframes md-boot { 0%,99.99% { visibility:visible; } 100% { visibility:hidden; } }
+@keyframes md-bud { from { opacity:0; transform:rotate(-36deg) scale(.18); } }
+@keyframes md-first-word {
+  from { clip-path:inset(-10% -8% 100%); transform:translateY(.44em) skewX(-7deg); }
+  to { clip-path:inset(-10% -8% -10%); transform:none; }
+}
+@keyframes md-last-word {
+  from { clip-path:inset(100% -8% -10%); transform:translateY(-.44em) skewX(-7deg); }
+  to { clip-path:inset(-10% -8% -10%); transform:none; }
+}
+@keyframes md-period {
+  from { opacity:0; border-radius:1px; transform:scale(.55,3) translateY(-.5em); }
+}
+@keyframes md-reveal-role { from { clip-path:inset(0 100% 0 0); } to { clip-path:inset(0); } }
+@keyframes md-land {
+  to { transform:translate3d(var(--landing-x),var(--landing-y),0) scale(var(--landing-scale)); }
+}
+@keyframes md-clear { to { opacity:0; } }
+@keyframes md-lift { to { opacity:0; transform:translateY(-24px) scale(.8); } }
+@keyframes md-lower { to { opacity:0; transform:translateY(18px); } }
+@keyframes md-part { to { transform:translateX(var(--travel)); } }
+@keyframes md-screen-open { from { clip-path:inset(0 48% round 12px); } to { clip-path:inset(0 round 12px); } }
+@keyframes md-settle { from { opacity:0; translate:0 10px; } }
+@keyframes md-chrome { from { opacity:0; translate:0 -12px; } }
+@keyframes md-icon-in { from { opacity:0; translate:-15px 0; } }
