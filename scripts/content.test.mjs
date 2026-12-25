@@ -30,6 +30,9 @@ const response = (body, status = 200) =>
 test("project identity, focus and source relationships stay aligned", () => {
   assert.equal(new Set(projects.map((p) => p.id)).size, projects.length);
   assert.equal(featuredProjects.length, 3);
+  const guard = projects.find((project) => project.id === "handoff-guard");
+  assert.equal(guard.github, "https://github.com/mahekara28/HandoffGuard");
+  assert.deepEqual(guard.stack, ["Python", "Gemini", "SQLite", "Google ADK"]);
   traceStudies.forEach((study) =>
     assert(projects.some((p) => p.id === study.projectId)),
   );

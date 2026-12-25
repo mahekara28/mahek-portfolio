@@ -152,6 +152,39 @@
   .md-post::before { left:-10px; }
 }
 
+/* Projects. Keep the hit area stable as the preview tilts towards the pointer. */
+.md-project-cover {
+  transition:transform .45s var(--ease-out), box-shadow .45s;
+}
+.md-project-cover::after {
+  background:radial-gradient(circle at var(--light-x,50%) var(--light-y,50%),#fff2,transparent 60%);
+  opacity:0;
+  transition:opacity .32s;
+}
+.md-cover-action {
+  position:absolute;
+  z-index:1;
+  right:10px;
+  bottom:10px;
+  display:flex;
+  align-items:center;
+  gap:6px;
+  background:var(--button-bg);
+  color:var(--button-ink);
+  font-size:12px;
+  font-weight:600;
+  padding:7px 11px;
+  border-radius:6px;
+  box-shadow:0 3px 12px #0003;
+  opacity:0;
+  transform:translateY(8px);
+  transition:opacity .22s,transform .35s var(--ease-out);
+}
+.md-project-cover:is(:hover,:focus-visible) .md-cover-action { opacity:1; transform:none; }
+.md-project-cover:is(:hover,:focus-visible)::after { opacity:1; }
+.md-project-index { display:inline-block; transition:transform .42s var(--spring),color .3s; }
+.md-project:is(:hover,:focus-within) .md-project-index { color:var(--accent); }
+
 @media (prefers-reduced-motion:no-preference) {
   .md-shortcut[data-open=about]:is(:hover,:focus-visible) .md-app-icon { animation:md-home-bounce .52s var(--spring); }
   .md-shortcut[data-open=writing]:is(:hover,:focus-visible) .md-app-icon { transform:rotate(-9deg) translateY(-4px); }
@@ -169,6 +202,12 @@
   .md-article-toc a span { transition:transform .3s var(--spring); }
   .md-article-toc a:is(:hover,:focus-visible) span { transform:translateX(3px); }
 
+  .md-project-cover:hover {
+    transform:perspective(750px) rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg));
+    box-shadow:0 8px 20px #0003;
+    transition-duration:.18s;
+  }
+  .md-project:is(:hover,:focus-within) .md-project-index { transform:translateY(-2px) scale(1.12); }
 }
 @keyframes md-home-bounce { 45% { transform:translateY(-6px); } 75% { transform:translateY(-1px); } }
 @keyframes md-print-line { from { clip-path:inset(-5% 100% -5% 0); } to { clip-path:inset(-5% 0 -5% 0); } }

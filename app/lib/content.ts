@@ -221,6 +221,32 @@ export const projects: Project[] = [
     ],
   },
   {
+    id: "handoff-guard",
+    title: "Handoff Guard",
+    category: "Agent review",
+    focus: ["ai", "developer"],
+    status: "Prototype",
+    description:
+      "Catch changes in meaning between an original requirement and the instructions passed to the next agent.",
+    question: "Did the next agent receive the same instructions?",
+    steps: ["Compare both instructions", "Check cited evidence", "Approve the current revision"],
+    scope: "A local review tool with a recorded walkthrough and optional cloud deployment.",
+    approach:
+      "Gemini flags conflicting instructions. Python checks the quotes against the source, and a reviewer can approve, reject or request clarification. Each edit invalidates the earlier approval.",
+    boundary:
+      "The walkthrough uses sample instructions. The offline tests check the review and release steps. Measuring how reliably Gemini catches errors requires live evaluation.",
+    stack: ["Python", "Gemini", "SQLite", "Google ADK"],
+    repo: "HandoffGuard",
+    github: "https://github.com/mahekara28/HandoffGuard",
+    revision: "e6f5a3ff73cdfabc0537141d2c051084d9f4703c",
+    evidence: [
+      { label: "Review logic", path: "review.py" },
+      { label: "Two-agent example", path: "adk_demo.py" },
+      { label: "Architecture", path: "docs/ARCHITECTURE.md" },
+      { label: "Workflow tests", path: "test_workflow.py" },
+    ],
+  },
+  {
     id: "context-relay",
     title: "Context Relay",
     category: "Agent tooling",
