@@ -1,5 +1,5 @@
 import type { DiagramId } from "../components/article-diagram";
-import { agentReliabilityNote } from "./agent-reliability-note";
+import { agentReliabilityNote } from "./agent-reliability-note.ts";
 
 export type ArticleImage = { src: string; title: string; alt: string; width: number; height: number };
 
