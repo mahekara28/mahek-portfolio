@@ -2,7 +2,7 @@
 
 The homepage introduces Mahek beside an experiment with incomplete information.
 It contains no project list, project names or separate About section. Projects,
-Writing, profiles, resume and email remain available through shared navigation.
+Writing, profiles and email remain available through shared navigation.
 
 ## What changes
 

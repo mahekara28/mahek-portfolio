@@ -54,8 +54,8 @@ flow sketches are available inside the corresponding expanded project notes.
 
 ## Preserved
 
-All routes, nine projects, shared themes, first-visit light mode, social/contact/
-resume links, filters and shared filter URLs, project anchors, source notes, the
+All routes, nine projects, shared themes, first-visit light mode, social and contact
+links, filters and shared filter URLs, project anchors, source notes, the
 real planning screenshot, writing, article contents and copy controls. No new
 dependency, remote font, feed or API secret is needed.
 

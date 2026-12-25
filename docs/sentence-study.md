@@ -1,6 +1,6 @@
 # Homepage sketch and project reading
 
-The homepage keeps the approved token-stream composition. The introduction has three short paragraphs about Mahek's interests in intelligent systems, developer tools and the people around technology. It does not name projects or list target jobs. Projects and Writing have direct links, alongside GitHub, LinkedIn and X. Résumé links are removed throughout the active site.
+The homepage keeps the approved token-stream composition. The introduction has three short paragraphs about Mahek's interests in intelligent systems, developer tools and the people around technology. It does not name projects or list target jobs. Projects and Writing have direct links, alongside GitHub, LinkedIn and X.
 
 ## Drawing interaction
 

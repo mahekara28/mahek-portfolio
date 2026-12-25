@@ -3,7 +3,6 @@ export const links = {
   x: "https://x.com/mahekara28",
   linkedin: "https://www.linkedin.com/in/mahek-ara/",
   email: "mailto:mahekarabangi28@gmail.com",
-  resume: "/resume/mahek-ara-bangi.pdf",
 };
 
 export const reviewedOn = "2026-10-24";

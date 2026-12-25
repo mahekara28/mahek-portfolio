@@ -120,6 +120,7 @@ try {
   assert(await page.getByRole("img", { name: /Mahek Ara/ }).evaluate(image => image.complete && image.naturalWidth > 0), "Portrait loads");
   await expect(page.locator(".md-app-icon")).toHaveCount(4);
   await expect(folders().getByRole("link", { name: "Resume", exact: true })).toHaveCount(0);
+  await expect(page.locator('a[href*="resume" i]')).toHaveCount(0);
   await expect(page.getByRole("navigation", { name: "Social profiles" }).getByRole("link", { name: "LinkedIn" })).toHaveAttribute("href", links.linkedin);
   await layout("home / desktop / graphite");
   await page.screenshot({ path: ".qa/desktop-home.png", fullPage: true });
@@ -341,8 +342,17 @@ try {
   }
   await visit("/contact");
   await expect(page.locator(".md-email")).toHaveAttribute("href", links.email);
-  await expect(page.locator(".md-contact-links a")).toHaveCount(4);
-  await expect(page.getByRole("link", { name: "Resume (PDF)" })).toHaveAttribute("href", links.resume);
+  const envelope = page.locator(".md-letter");
+  await expect(envelope).toHaveAttribute("href", links.email);
+  await page.locator(".md-window-content").focus();
+  await page.keyboard.press("Tab");
+  await expect(envelope).toBeFocused();
+  await expect(envelope.locator(".md-letter-sheet")).toHaveCSS("transform", "matrix(1, 0, 0, 1, 0, -32)");
+  await page.getByRole("button", { name: "Copy email address" }).click();
+  await expect(page.getByRole("status")).toHaveText("Copied");
+  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), links.email.slice("mailto:".length));
+  await expect(page.locator(".md-contact-links a")).toHaveCount(3);
+  await expect(page.locator('a[href*="resume" i]')).toHaveCount(0);
   await visit("/about"); await expect(page).toHaveURL(baseURL + "/");
   await visit("/blog/working-context"); await expect(page).toHaveURL(baseURL + "/blog/context-relay");
   for (const retired of ["decision-assumptions", "inference-latency", "verify-the-result", "llm-routing"]) {

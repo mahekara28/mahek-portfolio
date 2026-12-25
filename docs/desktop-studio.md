@@ -54,7 +54,7 @@ come from Google Fonts’ Latin subsets; each family’s OFL file is bundled loc
 
 ## Direction
 
-The current direction pairs Graphite dark mode (charcoal, off-white type and sage accents) with Soft ivory light mode (lighter cream-and-sage surfaces). Both retain the original small, sculpted sage app icons, including their artwork, colors and dimensions. The four icons remain fixed; Resume is absent from the desktop. The owner’s screenshot supplies the portrait treatment: a tilted photo print over lined paper with translucent tape. It is centered above the introduction and name. The beach wallpaper remains retired. Work and writing live in their own apps, and the introduction points directly to both. A closed window reveals a small pixel-flower sketch on graph paper, followed by “Mahek Ara” in the same Fraunces display font and a link back to the introduction. Its CSS animation grows a stem and unfolds eight petals once, then stops within three seconds.
+The current direction pairs Graphite dark mode (charcoal, off-white type and sage accents) with Soft ivory light mode (lighter cream-and-sage surfaces). Both retain the original small, sculpted sage app icons, including their artwork, colors and dimensions. The four icons remain fixed. The owner’s screenshot supplies the portrait treatment: a tilted photo print over lined paper with translucent tape. It is centered above the introduction and name. The beach wallpaper remains retired. Work and writing live in their own apps, and the introduction points directly to both. A closed window reveals a small pixel-flower sketch on graph paper, followed by “Mahek Ara” in the same Fraunces display font and a link back to the introduction. Its CSS animation grows a stem and unfolds eight petals once, then stops within three seconds.
 
 References: [ZenML](https://www.zenml.io/) (reviewed October 30, 2026) for generous medium-weight headings, monospace labels, muted surfaces, rounded actions and fine texture; [PostHog](https://posthog.com/) for the desktop metaphor; [April Leihuanani](https://aprilleihuanani.com/) for a personal portrait collage; [TypeUI Agentic public preview](https://www.typeui.sh/design-skills/agentic) for editorial typography and spacing. No source code or proprietary assets from those sites were copied. TypeUI’s paid skill file was not installed; the public preview informed the design.
 
@@ -69,7 +69,7 @@ References: [ZenML](https://www.zenml.io/) (reviewed October 30, 2026) for gener
 
 - `app/lib/pixel-flower.ts` contains the original eight-petal pixel-flower paths. `PixelFlower` shares them between the corner mark and the closed-desktop sketch. The flower is inspired by the one in Mahek’s portrait. `app/icon.svg` matches the mark; `app/favicon.ico` contains 16, 32, 48 and 64px PNG fallbacks. The favicon artwork is independent of the name’s display font.
 
-- The Resume shortcut is temporarily removed. LinkedIn and GitHub links retain the established profile URLs. External profiles open only after activation.
+- LinkedIn and GitHub links retain the established profile URLs. External profiles open only after activation.
 
 ## Content
 

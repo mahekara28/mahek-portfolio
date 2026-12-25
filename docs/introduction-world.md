@@ -14,7 +14,7 @@ directly to the interaction: change one assumption and follow the consequence.
 The existing woven paths, folded apertures, palette and type are retained. The
 full-width lesson heading and explanatory deck have been removed. The current
 question now leads the scene. A smaller home-only footer keeps email, GitHub,
-LinkedIn, X and the resume available without another content section.
+LinkedIn and X available without another content section.
 
 The default view and ordinary playback fit a typical laptop viewport. Reading
 the optional detail disclosure can expand the page; nothing is clipped to force
