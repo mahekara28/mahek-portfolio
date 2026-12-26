@@ -195,7 +195,10 @@ try {
   const movedWindow = await frame.boundingBox();
   assert(movedWindow.x > initialWindow.x + 50 && movedWindow.y > initialWindow.y + 20, "Title bar moves the window");
   await page.getByRole("button", { name: "Maximize window", exact: true }).click();
+  await expect(page.locator(".md-about")).toHaveCSS("background-image", "none");
+  await expect(page.locator(".md-window-content")).toHaveCSS("background-color", "rgb(39, 40, 34)");
   await page.getByRole("button", { name: "Restore window", exact: true }).click();
+  await expect(page.locator(".md-about")).toHaveCSS("background-image", /radial-gradient/);
   assert.deepEqual(await frame.boundingBox(), movedWindow, "Restore remembers the dragged location");
   for (const name of ["About me", "Writing", "Projects", "Contact"]) {
     const shortcut = folders().getByRole("link", { name, exact: true });

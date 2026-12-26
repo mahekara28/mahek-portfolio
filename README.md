@@ -43,7 +43,7 @@ Drag the title bar to move a window within the workspace. The four app icons sta
 
 ## Profile and interactions
 
-The menu-bar control switches between Graphite and Soft ivory. The choice persists in `mahek-appearance`. The four original sage shortcuts and pixel flower remain in both themes. The desktop grid only responds to a fine pointer and stays still with reduced motion.
+The menu-bar control switches between Graphite and Soft ivory. The choice persists in `mahek-appearance`. Maximizing About gives it a continuous background in either theme. The four original sage shortcuts and pixel flower remain in both themes. The desktop grid only responds to a fine pointer and stays still with reduced motion.
 
 - Fresh homepage loads start with a brief name animation. The name moves into the About window as sliding panels reveal the desktop and folders. Click or tap anywhere, or press Escape, Enter, Space or Tab to skip. Reload the homepage to replay. Opening another page directly or moving between folders bypasses the intro.
 - `app/components/desktop-intro.tsx` and `app/welcome.css` control the intro. The desktop appears immediately with reduced motion or JavaScript disabled.
