@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useContext, useEffect, useLayoutEffect, useState, type ReactNode } from "react";
+import { PipVoice } from "./pip-voice";
 import styles from "./desk-panda.module.css";
 
 function Panda() {
@@ -69,52 +70,42 @@ function Panda() {
 }
 
 const duration = { welcome: 1600, hello: 540, munch: 1860 };
+type AnimationState = { phase: "idle" | keyof typeof duration };
 
 export function DeskPanda({ children }: { children: ReactNode }) {
-  const [phase, setPhase] = useState<"idle" | keyof typeof duration>("idle");
-  const [needsTap, setNeedsTap] = useState(false);
-  const greeting = useRef<HTMLAudioElement>(null);
+  const [animation, setAnimation] = useState<AnimationState>({ phase: "idle" });
+  const { phase } = animation;
+  const sayHi = useContext(PipVoice);
   const eating = phase === "hello" || phase === "munch";
 
   useLayoutEffect(() => {
-    const clip = greeting.current;
-    if (!clip) return;
+    if (!document.querySelector(".md-welcome")) return;
     const controller = new AbortController();
-    const { signal } = controller;
-    function welcome() {
-      if (!clip?.paused || signal.aborted) return;
-      if (document.hidden) {
-        document.addEventListener("visibilitychange", welcome, { once: true, signal });
-        return;
+    const options = { once: true, signal: controller.signal };
+    function wave() {
+      if (document.hidden) document.addEventListener("visibilitychange", wave, options);
+      else {
+        // The intro finishes on its own. Speak as soon as Pip waves.
+        setAnimation({ phase: "welcome" });
+        sayHi();
       }
-      setPhase("welcome");
-      void clip.play().catch(error => {
-        if (!signal.aborted && error.name === "NotAllowedError") setNeedsTap(true);
-      });
     }
-    window.addEventListener("mahek:desktop-ready", welcome, { once: true, signal });
-    return () => {
-      controller.abort();
-      clip.pause();
-    };
-  }, []);
+    window.addEventListener("mahek:desktop-ready", wave, options);
+    return () => controller.abort();
+  }, [sayHi]);
 
   useEffect(() => {
+    const { phase } = animation;
     if (phase === "idle") return;
     const next = phase === "hello" ? "munch" : "idle";
-    const timer = setTimeout(() => setPhase(next), duration[phase]);
+    const timer = setTimeout(() => setAnimation({ phase: next }), duration[phase]);
     return () => clearTimeout(timer);
-  }, [phase]);
+  }, [animation]);
 
   function feed() {
-    // Accept another tap as soon as the voice finishes, even mid-snack.
-    if (phase === "hello") return;
-    setPhase("hello");
-    const clip = greeting.current;
-    if (clip) {
-      clip.currentTime = 0;
-      void clip.play().then(() => setNeedsTap(false), () => {});
-    }
+    // Restart the timer and the single voice even for closely spaced taps.
+    setAnimation({ phase: "hello" });
+    sayHi();
   }
 
   return (
@@ -124,16 +115,15 @@ export function DeskPanda({ children }: { children: ReactNode }) {
         {children}
       </button>
       <button className={styles.panda} type="button" data-eating={eating} data-phase={phase}
-        onClick={feed} aria-label={needsTap ? "Say hi and feed Pip bamboo" : "Feed Pip bamboo and hear a hello"}>
+        onClick={feed} aria-label="Feed Pip bamboo and hear a hello">
         <Panda />
         <span className={styles.feed} aria-hidden="true">
-          {phase === "welcome" || phase === "hello" ? "Hi!" : eating ? "Yum!" : needsTap ? "Say hi" : "Feed Pip"}
+          {phase === "welcome" || phase === "hello" ? "Hi!" : eating ? "Yum!" : "Feed Pip"}
           <svg viewBox="0 0 58 25" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
             <path d="M2 11C15 23 43 22 54 4M44 6Q48 6 55 3L54 13" />
           </svg>
         </span>
       </button>
-      <audio ref={greeting} src="/audio/pip-hi.wav" preload="auto" aria-hidden="true" />
     </>
   );
 }

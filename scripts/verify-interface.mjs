@@ -7,11 +7,12 @@ import { notes, readingTime } from "../app/lib/writing.ts";
 
 const baseURL = process.env.BASE_URL || "http://127.0.0.1:3000";
 await mkdir(".qa", { recursive: true });
-const browser = await chromium.launch({
+const launchOptions = {
   headless: true,
-  args: ["--autoplay-policy=no-user-gesture-required"],
   ...(process.env.PLAYWRIGHT_EXECUTABLE_PATH ? { executablePath: process.env.PLAYWRIGHT_EXECUTABLE_PATH } : {}),
-});
+};
+const browser = await chromium.launch({ ...launchOptions, args: ["--autoplay-policy=no-user-gesture-required"] });
+let touchBrowser;
 const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: "light" });
 await context.addInitScript(() => localStorage.setItem("theme", "light"));
 await context.grantPermissions(["clipboard-read", "clipboard-write"], { origin: baseURL });
@@ -50,14 +51,25 @@ async function layout(label) {
 try {
   const intro = page.getByRole("button", { name: "Skip intro" });
   const panda = page.getByRole("button", { name: "Feed Pip bamboo" });
-  const greeting = page.locator("main audio");
+  const greeting = page.locator("audio");
+  await page.addInitScript(() => {
+    window.openingEvents = [];
+    document.addEventListener("playing", event => {
+      if (event.target instanceof HTMLAudioElement && !event.target.muted && event.target.volume > 0) {
+        window.openingEvents.push("voice");
+      }
+    }, true);
+    window.addEventListener("mahek:desktop-ready", () => window.openingEvents.push("reveal"));
+  });
   await page.goto(baseURL + "/", { waitUntil: "domcontentloaded" });
   await expect(intro).toBeVisible();
+  assert.equal(await greeting.getAttribute("src"), null, "Do not start playback before Pip appears");
   await expect(intro).toBeHidden();
   await expect(panda).toHaveAttribute("data-phase", "welcome");
   await expect(panda).toContainText("Hi!");
   await expect(panda).toHaveAttribute("data-eating", "false");
   await expect.poll(() => greeting.evaluate(clip => clip.ended)).toBe(true);
+  assert.deepEqual(await page.evaluate(() => window.openingEvents), ["reveal", "voice"], "Pip speaks once as the desktop appears");
   const portrait = page.locator(".md-photo-print img");
   await expect(portrait).toHaveAttribute("alt", /chin resting on her hand/);
   assert(await portrait.evaluate(image => image.naturalHeight > 0 && image.naturalHeight === image.naturalWidth), "Portrait image is square");
@@ -474,23 +486,74 @@ try {
     await page.keyboard.press("Enter");
     await expect(page.locator(".md-window")).toHaveAttribute("data-maximized", "false");
   }
-  // An autoplay refusal still leaves a working greeting on the first tap.
-  const touchContext = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
-  const touchPage = await touchContext.newPage();
-  await touchPage.addInitScript(() => {
-    const play = HTMLMediaElement.prototype.play;
-    HTMLMediaElement.prototype.play = function () {
-      HTMLMediaElement.prototype.play = play;
-      return Promise.reject(new DOMException("Tap to play", "NotAllowedError"));
-    };
-  });
-  await touchPage.goto(baseURL + "/", { waitUntil: "domcontentloaded" });
+  // Test the native audio element as well as play(). Each visit needs a
+  // fresh document without a previous gesture granting playback permission.
+  touchBrowser = await chromium.launch({ ...launchOptions, args: ["--autoplay-policy=document-user-activation-required"] });
+  async function openTouchHome(holdIntro = false) {
+    const phone = await touchBrowser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+    if (holdIntro) {
+      // Hold the real intro in this one test so the tap cannot race its automatic exit.
+      await phone.addInitScript(() => {
+        const observer = new MutationObserver(() => {
+          if (!document.head) return;
+          const style = document.createElement("style");
+          style.textContent = ".md-welcome { animation-play-state: paused !important; }";
+          document.head.appendChild(style);
+          observer.disconnect();
+        });
+        observer.observe(document, { childList: true, subtree: true });
+      });
+    }
+    const client = await phone.context().newCDPSession(phone);
+    await Promise.all([phone.waitForEvent("load"), client.send("Page.navigate", { url: baseURL + "/" })]);
+    // A Playwright evaluation can grant activation. Wait for the automatic
+    // wave using a read that explicitly preserves the fresh visit.
+    if (!holdIntro) {
+      await expect.poll(async () => {
+        const { result } = await client.send("Runtime.evaluate", {
+          expression: 'document.querySelector("[data-phase]")?.dataset.phase === "welcome" && !navigator.userActivation.hasBeenActive',
+          userGesture: false,
+        });
+        return result.value;
+      }, { intervals: [100] }).toBe(true);
+    }
+    await expect(phone.locator(".md-welcome-sound")).toHaveCount(0);
+    assert(await phone.locator("audio").evaluate(clip => clip.paused && !clip.currentTime));
+    return phone;
+  }
+  for (const target of [".md-welcome", ".md-bio", '[data-open="projects"]']) {
+    const phone = await openTouchHome(target === ".md-welcome");
+    if (target !== ".md-welcome") {
+      await expect(phone.locator(".md-welcome")).toHaveCount(0);
+      await expect(phone.locator("[data-phase]")).toHaveAttribute("data-phase", "idle");
+    } else {
+      await expect(phone.locator(".md-welcome")).toHaveAttribute("data-aligned", "true");
+    }
+    await phone.locator(target).tap();
+    if (target.includes("projects")) await expect(phone.locator(".md-project-view")).toBeVisible();
+    if (target === ".md-welcome") {
+      await expect.poll(() => phone.locator("audio").evaluate(clip => clip.ended)).toBe(true);
+    } else {
+      assert(await phone.locator("audio").evaluate(clip => clip.paused && !clip.currentTime),
+        "A blocked greeting never plays late on an unrelated tap");
+    }
+    await phone.close();
+  }
+  // The intro continues without a sound prompt when autoplay is denied.
+  const touchPage = await openTouchHome();
+  const touchContext = touchPage.context();
   const mobilePanda = touchPage.getByRole("button", { name: "Feed Pip bamboo" });
   await expect(mobilePanda).toHaveAttribute("data-phase", "welcome");
-  await expect(mobilePanda).toContainText("Say hi");
+  await expect(mobilePanda).toContainText("Hi!");
+  await touchPage.locator("audio").evaluate(clip => {
+    clip.addEventListener("seeking", () => { clip.dataset.restarted = "true"; }, { once: true });
+  });
   await mobilePanda.tap();
   await expect(mobilePanda).toHaveAttribute("data-eating", "true");
-  await expect.poll(() => touchPage.locator("main audio").evaluate(clip => clip.currentTime)).toBeGreaterThan(0);
+  await expect.poll(() => touchPage.locator("audio").evaluate(clip => clip.currentTime)).toBeGreaterThan(0);
+  await mobilePanda.tap();
+  await expect(touchPage.locator("audio")).toHaveAttribute("data-restarted", "true");
+  await expect.poll(() => touchPage.locator("audio").evaluate(clip => clip.ended)).toBe(true);
   await expect(mobilePanda).toHaveAttribute("data-eating", "false");
   await expect(mobilePanda).toContainText("Feed Pip");
   await touchPage.locator(".md-photo-print img").tap();
@@ -571,4 +634,8 @@ try {
   await writeFile(".qa/interface-report.json", JSON.stringify({ report, errors, remoteRequests }, null, 2));
   assert.equal(report.flatMap(item => item.violations).length, 0, "Accessibility issues: see .qa/interface-report.json");
   console.log("Desktop navigation, anchored icons, project artwork and order, history, article links, responsive layout, persisted dark/light themes, keyboard, no-JS reading and accessibility checks passed.");
-} finally { await writeFile(".qa/interface-report.json", JSON.stringify({ report, errors, remoteRequests }, null, 2)); await browser.close(); }
+} finally {
+  await writeFile(".qa/interface-report.json", JSON.stringify({ report, errors, remoteRequests }, null, 2));
+  await touchBrowser?.close();
+  await browser.close();
+}

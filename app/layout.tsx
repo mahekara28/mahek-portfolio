@@ -5,6 +5,7 @@ import "./intro.css";
 import "./interactions.css";
 import "./welcome.css";
 import { DesktopShell } from "./components/site-shell";
+import { PipVoiceProvider } from "./components/pip-voice";
 import { ThemeProvider } from "./theme-provider";
 
 const text = localFont({
@@ -39,7 +40,11 @@ export default function RootLayout({
   return (
     <html lang="en" data-theme="dark" suppressHydrationWarning className={`${text.variable} ${display.variable}`}>
       <body>
-        <ThemeProvider><DesktopShell>{children}</DesktopShell></ThemeProvider>
+        <ThemeProvider>
+          <PipVoiceProvider>
+            <DesktopShell>{children}</DesktopShell>
+          </PipVoiceProvider>
+        </ThemeProvider>
       </body>
     </html>
   );
