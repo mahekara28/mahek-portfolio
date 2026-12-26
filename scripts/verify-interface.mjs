@@ -202,6 +202,10 @@ try {
   await expect(page).toHaveURL(baseURL + "/blog");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await expect(page.locator(".md-post")).toHaveCount(notes.length);
+  await expect(page.locator(".md-writing-header h1")).toHaveText("Writing");
+  await expect(page.locator(".md-writing-header")).toContainText(`${notes.length} articles`);
+  await expect(page.locator(".md-writing-view .md-intro")).toHaveCount(0);
+  await expect(page.locator(".md-post-time")).toHaveText(notes.map(readingTime));
   await expect(page.locator(".md-post .md-note-trace")).toHaveCount(notes.length);
   await page.locator(".md-window-content").focus();
   await page.keyboard.press("Tab");

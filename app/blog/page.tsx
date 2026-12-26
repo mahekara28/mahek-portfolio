@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Library } from "lucide-react";
 import { NoteGlyph } from "../components/note-glyph";
 import { notes, readingTime } from "../lib/writing";
 
@@ -9,20 +9,22 @@ export const metadata: Metadata = { title: "Writing", description: "Notes on age
 export default function BlogPage() {
   return (
     <main id="main" className="md-paper-view md-writing-view" tabIndex={-1}>
-      <p className="md-eyebrow">Technical writing</p>
-      <h1>Inside AI agents</h1>
-      <p className="md-intro">Where do those extra seconds go? What gets lost between sessions? I follow questions like these through code, diagrams and demos.</p>
-      <div className="md-posts">
+      <header className="md-writing-header">
+        <h1>Writing</h1>
+        <span><Library aria-hidden="true" size={17} strokeWidth={1.6} /> {notes.length} articles</span>
+      </header>
+      <div className="md-posts" role="list" aria-label="Articles">
         {notes.map(note => (
-          <Link className="md-post" href={`/blog/${note.slug}`} key={note.slug}>
-            <NoteGlyph slug={note.slug} />
-            <div className="md-post-content">
-              <span className="md-post-meta">{note.topic} · {readingTime(note)}</span>
-              <h2><span>{note.title}</span></h2>
-              <p className="md-post-description">{note.description}</p>
-              <span className="md-post-read">Read article <ArrowRight size={15} aria-hidden="true" /></span>
-            </div>
-          </Link>
+          <div role="listitem" key={note.slug}>
+            <Link className="md-post" href={`/blog/${note.slug}`}
+              aria-labelledby={note.slug} aria-describedby={`${note.slug}-topic ${note.slug}-time`}>
+              <NoteGlyph slug={note.slug} />
+              <span className="md-post-meta" id={`${note.slug}-topic`}>{note.topic}</span>
+              <h2 id={note.slug}><span>{note.title}</span></h2>
+              <span className="md-post-time" id={`${note.slug}-time`}>{readingTime(note)}</span>
+              <span className="md-post-read" aria-hidden="true"><ArrowRight size={19} strokeWidth={1.7} /></span>
+            </Link>
+          </div>
         ))}
       </div>
     </main>
