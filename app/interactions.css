@@ -1,7 +1,7 @@
 /* Keep the accessible label in one place. Its shadow rolls into view. */
 .md-roll { display:block; overflow:hidden; white-space:nowrap; line-height:1.45; }
 .md-roll > span { display:block; }
-@media (prefers-reduced-motion:no-preference) {
+@media (min-width:701px) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
   :is(.md-about-links a,.md-shortcut):is(:hover,:focus-visible) .md-roll > span {
     animation:md-roll .4s var(--ease-out);
   }
@@ -63,7 +63,7 @@
 .md-demo-link { transition:color .25s; }
 .md-demo-link:is(:hover,:focus-visible) { color:var(--accent); }
 
-@media (prefers-reduced-motion:no-preference) {
+@media (min-width:701px) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
   .md-eyebrow::before {
     transform-origin:left;
     animation:md-draw-rule .55s var(--ease-out);
@@ -79,7 +79,7 @@
 
 /* Let rows settle into place as they cross the lower window edge. */
 @supports (animation-timeline:view()) {
-  @media screen and (prefers-reduced-motion:no-preference) {
+  @media screen and (min-width:701px) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
     .md-post-content, .md-project-body, .md-article-body h2 {
       animation:md-in-view linear both;
       animation-timeline:view(block);
@@ -180,8 +180,11 @@
   transform:translateY(8px);
   transition:opacity .22s,transform .35s var(--ease-out);
 }
-.md-project-cover:is(:hover,:focus-visible) .md-cover-action { opacity:1; transform:none; }
-.md-project-cover:is(:hover,:focus-visible)::after { opacity:1; }
+.md-project-cover:focus-visible .md-cover-action { opacity:1; transform:none; }
+@media (hover:hover) and (pointer:fine) {
+  .md-project-cover:hover .md-cover-action { opacity:1; transform:none; }
+  .md-project-cover:is(:hover,:focus-visible)::after { opacity:1; }
+}
 .md-project-index { display:inline-block; transition:transform .42s var(--spring),color .3s; }
 .md-project:is(:hover,:focus-within) .md-project-index { color:var(--accent); }
 
@@ -223,7 +226,7 @@
   .md-contact > h1 { margin-bottom:10px; }
   .md-contact-links { row-gap:4px; margin-top:20px; }
 }
-@media (prefers-reduced-motion:no-preference) {
+@media (min-width:701px) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
   .md-shortcut[data-open=about]:is(:hover,:focus-visible) .md-app-icon { animation:md-home-bounce .52s var(--spring); }
   .md-shortcut[data-open=writing]:is(:hover,:focus-visible) .md-app-icon { transform:rotate(-9deg) translateY(-4px); }
   .md-shortcut[data-open=projects]:is(:hover,:focus-visible) .md-app-icon { transform:perspective(180px) rotateX(-18deg) scale(1.1); }
@@ -268,7 +271,10 @@
 
 /* Only the open window changes screens. The title bar and folders stay live. */
 .md-window-content { background:var(--window); }
-@media (prefers-reduced-motion:no-preference) {
+/* A root snapshot would capture the folders too, making them inert. */
+:root { view-transition-name:none; }
+::view-transition { pointer-events:none; }
+@media (min-width:701px) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
   .md-window { view-transition-name:portfolio-frame; }
   ::view-transition-group(portfolio-frame), ::view-transition-group(portfolio-screen) {
     animation-duration:.34s;
@@ -291,8 +297,6 @@
   ::view-transition-new(portfolio-screen) { animation-name:md-screen-in; }
   ::view-transition-old(.md-backward) { animation-name:md-screen-back-out; }
   ::view-transition-new(.md-backward) { animation-name:md-screen-back-in; }
-  ::view-transition-old(root) { animation:none; opacity:0; }
-  ::view-transition-new(root) { animation:none; }
   @supports not (view-transition-name:screen) {
     .md-window:not([data-maximized=true]) { transition:max-width .34s var(--ease-out),max-height .34s var(--ease-out); }
     .md-window-content > .md-paper-view { animation:md-screen-in .32s var(--ease-out) backwards; }
@@ -302,7 +306,19 @@
 @keyframes md-screen-in { from { translate:5% 0; clip-path:inset(0 0 0 95%); } to { translate:0; clip-path:inset(0); } }
 @keyframes md-screen-back-out { to { translate:6% 0; opacity:.25; } }
 @keyframes md-screen-back-in { from { translate:-5% 0; clip-path:inset(0 95% 0 0); } to { translate:0; clip-path:inset(0); } }
-@media (prefers-reduced-motion:reduce) {
+@media (prefers-reduced-motion:reduce), (max-width:700px), (hover:none), (pointer:coarse) {
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation:none !important; }
   ::view-transition-old(*) { opacity:0; }
 }
+
+/* Animate the live page once. The folders and scroll area stay interactive. */
+@media (max-width:700px), (hover:none), (pointer:coarse) {
+  @media (prefers-reduced-motion:no-preference) {
+    .md-window-content > main { animation:md-arrive .16s var(--ease-out); }
+    .md-about { --arrive-from:-6px 0; }
+    .md-writing-view { --arrive-from:-9px 0; }
+    .md-project-view { --arrive-from:0 -7px; }
+    .md-contact { --arrive-from:-5px -5px; }
+  }
+}
+@keyframes md-arrive { from { opacity:.78; translate:var(--arrive-from,0 -5px); } }

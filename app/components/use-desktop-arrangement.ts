@@ -48,6 +48,7 @@ export function useDesktopArrangement(workspace: RefObject<HTMLDivElement | null
     if (!container) return;
     let frame = 0;
     const observer = new ResizeObserver(() => {
+      if (!active.current && Object.keys(positions.current).length === 0) return;
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
         // A new viewport gets the usable default arrangement. Navigation preserves it.

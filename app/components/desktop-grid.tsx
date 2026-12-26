@@ -23,7 +23,7 @@ export function DesktopGrid() {
       element.removeAttribute("data-visible");
     }
     function move(event: PointerEvent) {
-      if (!media.matches || event.buttons || !(event.target instanceof Element)
+      if (event.buttons || !(event.target instanceof Element)
         || event.target.closest(".md-window, .md-menubar, .md-shortcuts, .md-desk-footer, .md-empty")) {
         clear();
         return;
@@ -39,16 +39,21 @@ export function DesktopGrid() {
         frame = 0;
       });
     }
-    desktop.addEventListener("pointermove", move, { passive: true });
+    function syncPointer() {
+      clear();
+      if (media.matches) desktop.addEventListener("pointermove", move, { passive: true });
+      else desktop.removeEventListener("pointermove", move);
+    }
+    syncPointer();
     desktop.addEventListener("pointerleave", clear);
     window.addEventListener("blur", clear);
-    media.addEventListener("change", clear);
+    media.addEventListener("change", syncPointer);
     return () => {
       clear();
       desktop.removeEventListener("pointermove", move);
       desktop.removeEventListener("pointerleave", clear);
       window.removeEventListener("blur", clear);
-      media.removeEventListener("change", clear);
+      media.removeEventListener("change", syncPointer);
     };
   }, []);
 

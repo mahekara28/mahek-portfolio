@@ -144,8 +144,29 @@
   .md-welcome ~ .md-workspace .md-shortcut:nth-child(3) { --folder-delay:.09s; }
   .md-welcome ~ .md-workspace .md-shortcut:nth-child(4) { --folder-delay:.135s; }
   .md-welcome ~ .md-desk-footer { animation:md-settle .4s var(--ease-out) 1.5s backwards; }
+
+  /* The panels already reveal the window. Avoid a second clip on phones. */
+  @media (max-width:700px), (hover:none), (pointer:coarse) {
+    .desktop:has(> .md-welcome) { --part-at:.68s; }
+    .md-welcome { animation-duration:1.22s; }
+    .md-welcome::before, .md-welcome::after { animation-duration:.5s; }
+    .md-welcome-name > span:first-child { animation-duration:.45s; }
+    .md-welcome-name > span:nth-child(2) { animation-duration:.43s; animation-delay:.08s; }
+    .md-welcome-period { animation-delay:.3s; }
+    .md-welcome-role span { animation-delay:.23s; animation-duration:.34s; }
+    .md-welcome[data-aligned] .md-welcome-name { animation-duration:.54s; }
+    .md-welcome ~ .md-workspace .md-window { animation:none; }
+    .md-welcome ~ .md-workspace .md-about { animation-duration:1ms; }
+    .md-welcome ~ .md-menubar, .md-welcome ~ .md-workspace .md-shortcut,
+    .md-welcome ~ .md-desk-footer { animation-delay:.91s; animation-duration:.24s; }
+  }
 }
-@keyframes md-boot { 0%,99.99% { visibility:visible; } 100% { visibility:hidden; } }
+@keyframes md-boot {
+  0%,90% { pointer-events:auto; }
+  91%,100% { pointer-events:none; }
+  0%,99.99% { visibility:visible; }
+  100% { visibility:hidden; }
+}
 @keyframes md-bud { from { opacity:0; transform:rotate(-36deg) scale(.18); } }
 @keyframes md-first-word {
   from { clip-path:inset(-10% -8% 100%); transform:translateY(.44em) skewX(-7deg); }

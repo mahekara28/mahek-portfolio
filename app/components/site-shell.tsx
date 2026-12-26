@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
 import { useSelectedLayoutSegment, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Minus, Plus, X, Copy, RotateCcw, Sun, Moon } from "lucide-react";
@@ -20,6 +20,15 @@ const folders: { href: string; label: string; kind: DesktopIconKind }[] = [
   { href: "/projects", label: "Projects", kind: "projects" },
   { href: "/contact", label: "Contact", kind: "contact" },
 ];
+
+function FolderLabel({ label }: { label: string }) {
+  const { pending } = useLinkStatus();
+  return (
+    <span aria-busy={pending}>
+      <span className="md-roll"><span>{label}</span></span>
+    </span>
+  );
+}
 
 export function DesktopShell({ children }: { children: ReactNode }) {
   const { toggleTheme } = useTheme();
@@ -98,7 +107,7 @@ export function DesktopShell({ children }: { children: ReactNode }) {
             <Link key={kind} href={href} className="md-shortcut" data-open={kind} draggable={false}
               transitionTypes={current && index < folders.indexOf(current) ? ["folder-back"] : undefined}
               aria-current={!closed && !minimized && current?.href === href ? "page" : undefined} onClick={reveal}>
-              <DesktopIcon kind={kind} /><span><span className="md-roll"><span>{label}</span></span></span>
+              <DesktopIcon kind={kind} /><FolderLabel label={label} />
             </Link>
           ))}
         </nav>
