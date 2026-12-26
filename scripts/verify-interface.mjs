@@ -52,6 +52,10 @@ try {
   const intro = page.getByRole("button", { name: "Skip intro" });
   const panda = page.getByRole("button", { name: "Feed Pip bamboo" });
   const greeting = page.locator("audio");
+  const previewRequests = [];
+  page.on("request", request => {
+    if (request.url().endsWith("/__preview/pip")) previewRequests.push(request.method());
+  });
   await page.addInitScript(() => {
     window.openingEvents = [];
     document.addEventListener("playing", event => {
@@ -70,6 +74,7 @@ try {
   await expect(panda).toHaveAttribute("data-eating", "false");
   await expect.poll(() => greeting.evaluate(clip => clip.ended)).toBe(true);
   assert.deepEqual(await page.evaluate(() => window.openingEvents), ["reveal", "voice"], "Pip speaks once as the desktop appears");
+  assert.deepEqual(previewRequests, [], "Native playback never starts a second voice");
   const portrait = page.locator(".md-photo-print img");
   await expect(portrait).toHaveAttribute("alt", /chin resting on her hand/);
   assert(await portrait.evaluate(image => image.naturalHeight > 0 && image.naturalHeight === image.naturalWidth), "Portrait image is square");
@@ -489,8 +494,19 @@ try {
   // Test the native audio element as well as play(). Each visit needs a
   // fresh document without a previous gesture granting playback permission.
   touchBrowser = await chromium.launch({ ...launchOptions, args: ["--autoplay-policy=document-user-activation-required"] });
-  async function openTouchHome(holdIntro = false) {
+  async function openTouchHome(holdIntro = false, simulatePreview = false) {
     const phone = await touchBrowser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+    const localCalls = [];
+    // Keep automated checks silent on the host machine. Exercise a preview
+    // that offers the Windows clip and an ordinary server that does not.
+    await phone.route("**/audio/pip-hi.wav", route => {
+      if (route.request().method() !== "HEAD") return route.continue();
+      return route.fulfill({ status: 200, headers: simulatePreview ? { "X-Pip-Preview": "windows" } : {} });
+    });
+    await phone.route("**/__preview/pip", route => {
+      localCalls.push(route.request().headers()["x-pip-preview"]);
+      return route.fulfill({ status: 204 });
+    });
     if (holdIntro) {
       // Hold the real intro in this one test so the tap cannot race its automatic exit.
       await phone.addInitScript(() => {
@@ -519,10 +535,16 @@ try {
     }
     await expect(phone.locator(".md-welcome-sound")).toHaveCount(0);
     assert(await phone.locator("audio").evaluate(clip => clip.paused && !clip.currentTime));
+    if (simulatePreview) {
+      await expect.poll(() => localCalls).toEqual(["hi"]);
+    } else {
+      assert.deepEqual(localCalls, [], "No local audio request without the preview header");
+    }
     return phone;
   }
   for (const target of [".md-welcome", ".md-bio", '[data-open="projects"]']) {
-    const phone = await openTouchHome(target === ".md-welcome");
+    const preview = target === ".md-bio" && ["http://127.0.0.1:3157", "http://localhost:3157"].includes(baseURL);
+    const phone = await openTouchHome(target === ".md-welcome", preview);
     if (target !== ".md-welcome") {
       await expect(phone.locator(".md-welcome")).toHaveCount(0);
       await expect(phone.locator("[data-phase]")).toHaveAttribute("data-phase", "idle");

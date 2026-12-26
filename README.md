@@ -15,6 +15,10 @@ npm run dev -- --hostname 127.0.0.1 -p 3157
 
 Open [the local portfolio](http://127.0.0.1:3157/). The desktop stays in place as you switch between four separate pages.
 
+For the Windows preview in the Codex browser, use `npm run build` followed by `npm run preview:windows` in place of the dev server. This uses the same local port. When a browser refuses automatic playback at the end of the intro, the preview plays the bundled greeting through Windows on this PC. It uses the Windows output volume, independently of tab audio. Closing the preview server stops the helper. The public website and normal Next.js servers rely on browser autoplay permissions.
+
+For a separate local preview with WebKit, run `npx playwright install webkit` once, then `npm run preview` while the server is running. This opens the same site and port with WebKit's default audio behavior. It leaves your regular browser settings alone. The web app manifest also lets supported browsers install the portfolio with the existing flower icon.
+
 Next.js App Router, React and TypeScript. The interface uses self-hosted Instrument Sans and Fraunces. Plex Mono remains for code and small technical labels. Fonts, icons and the portrait are served locally. No analytics, external font requests or social API calls are needed to render the site.
 
 ## Routes and content

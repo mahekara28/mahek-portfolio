@@ -6,6 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "preview": "node scripts/preview.mjs",
+    "preview:windows": "node scripts/windows-preview.mjs",
     "lint": "eslint",
     "verify": "node --test scripts/content.test.mjs scripts/evidence-study.test.mjs && node scripts/verify-interface.mjs",
     "content:refresh": "node scripts/github-snapshot.mjs"

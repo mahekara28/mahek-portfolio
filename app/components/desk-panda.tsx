@@ -87,7 +87,7 @@ export function DeskPanda({ children }: { children: ReactNode }) {
       else {
         // The intro finishes on its own. Speak as soon as Pip waves.
         setAnimation({ phase: "welcome" });
-        sayHi();
+        sayHi("intro");
       }
     }
     window.addEventListener("mahek:desktop-ready", wave, options);
@@ -105,7 +105,7 @@ export function DeskPanda({ children }: { children: ReactNode }) {
   function feed() {
     // Restart the timer and the single voice even for closely spaced taps.
     setAnimation({ phase: "hello" });
-    sayHi();
+    sayHi("tap");
   }
 
   return (
