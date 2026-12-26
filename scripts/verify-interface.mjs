@@ -14,7 +14,8 @@ const launchOptions = {
 const browser = await chromium.launch({ ...launchOptions, args: ["--autoplay-policy=no-user-gesture-required"] });
 let touchBrowser;
 const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: "light" });
-await context.addInitScript(() => localStorage.setItem("theme", "light"));
+// A saved preference from older versions must not override a fresh visit.
+await context.addInitScript(() => localStorage.setItem("mahek-appearance", "light"));
 await context.grantPermissions(["clipboard-read", "clipboard-write"], { origin: baseURL });
 const page = await context.newPage();
 page.setDefaultTimeout(15000);
@@ -24,12 +25,10 @@ page.on("request", request => {
   if (/^https?:/.test(request.url()) && new URL(request.url()).origin !== new URL(baseURL).origin) remoteRequests.push(request.url());
 });
 const folders = () => page.getByRole("navigation", { name: "Desktop folders" });
-let expectedTheme = "dark";
 async function appearance(theme) {
   if (await page.locator("html").getAttribute("data-theme") !== theme) {
     await page.getByRole("button", { name: "Switch color theme" }).click();
   }
-  expectedTheme = theme;
   await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
 }
 async function visit(route) {
@@ -38,7 +37,7 @@ async function visit(route) {
   await expect(page.locator(".md-welcome")).toHaveCount(0);
   await expect(page.locator("h1")).toHaveCount(1);
   await page.evaluate(() => document.fonts.ready);
-  await expect(page.locator("html")).toHaveAttribute("data-theme", expectedTheme);
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 }
 async function layout(label) {
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false, label + ": horizontal overflow");
@@ -66,6 +65,7 @@ try {
     window.addEventListener("mahek:desktop-ready", () => window.openingEvents.push("reveal"));
   });
   await page.goto(baseURL + "/", { waitUntil: "domcontentloaded" });
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await expect(intro).toBeVisible();
   assert.equal(await greeting.getAttribute("src"), null, "Do not start playback before Pip appears");
   await expect(intro).toBeHidden();
@@ -161,21 +161,17 @@ try {
   const themeControl = page.getByRole("button", { name: "Switch color theme" });
   await themeControl.focus();
   await page.keyboard.press("Enter");
-  expectedTheme = "light";
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   await expect(themeControl.locator(".md-show-in-light")).toBeVisible();
   await expect(themeControl.locator(".md-show-in-dark")).toBeHidden();
-  assert.equal(await page.evaluate(() => localStorage.getItem("mahek-appearance")), "light", "Theme choice is saved");
   assert.deepEqual(await page.locator(".md-app-icon").evaluateAll(icons => icons.map(icon => ({
     artwork: icon.outerHTML, width: icon.getBoundingClientRect().width, height: icon.getBoundingClientRect().height,
   }))), originalIcons, "Theme switching preserves the existing icon artwork and dimensions");
   await layout("home / desktop / light");
   await page.screenshot({ path: ".qa/desktop-home-light.png", fullPage: true });
   await folders().getByRole("link", { name: "Writing", exact: true }).click();
+  await expect(page.locator(".md-writing-header")).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-  await page.reload({ waitUntil: "networkidle" });
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-  await appearance("dark");
   await page.reload({ waitUntil: "networkidle" });
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await visit("/");
@@ -658,7 +654,7 @@ try {
   assert.deepEqual(remoteRequests, [], "No third-party services needed to render");
   await writeFile(".qa/interface-report.json", JSON.stringify({ report, errors, remoteRequests }, null, 2));
   assert.equal(report.flatMap(item => item.violations).length, 0, "Accessibility issues: see .qa/interface-report.json");
-  console.log("Desktop navigation, anchored icons, project artwork and order, history, article links, responsive layout, persisted dark/light themes, keyboard, no-JS reading and accessibility checks passed.");
+  console.log("Desktop navigation, anchored icons, project artwork and order, history, article links, responsive layout, dark startup, theme switching, keyboard, no-JS reading and accessibility checks passed.");
 } finally {
   await writeFile(".qa/interface-report.json", JSON.stringify({ report, errors, remoteRequests }, null, 2));
   await touchBrowser?.close();

@@ -43,7 +43,7 @@ Drag the title bar to move a window within the workspace. The four app icons sta
 
 ## Profile and interactions
 
-The menu-bar control switches between Graphite and Soft ivory. The choice persists in `mahek-appearance`. Maximizing About gives it a continuous background in either theme. The four original sage shortcuts and pixel flower remain in both themes. The desktop grid only responds to a fine pointer and stays still with reduced motion.
+Every fresh page load starts in Graphite. The menu-bar control switches to Soft ivory for the current visit, including navigation between folders. Maximizing About gives it a continuous background in either theme. The four original sage shortcuts and pixel flower remain in both themes. The desktop grid only responds to a fine pointer and stays still with reduced motion.
 
 - Fresh homepage loads start with a brief name animation. The name moves into the About window as sliding panels reveal the desktop and folders. Click or tap anywhere, or press Escape, Enter, Space or Tab to skip. Reload the homepage to replay. Opening another page directly or moving between folders bypasses the intro.
 - `app/components/desktop-intro.tsx` and `app/welcome.css` control the intro. The desktop appears immediately with reduced motion or JavaScript disabled.
@@ -78,7 +78,7 @@ npx playwright install chromium
 npm run verify
 ```
 
-Set `BASE_URL` if the server uses another port. `PLAYWRIGHT_EXECUTABLE_PATH` can select an installed browser. Browser checks cover desktop, 320px and short landscape layouts, both appearances, keyboard theme switching, persistence after navigation and reloads, fixed icon positions, window dragging and keyboard placement, project order and artwork, window reset, minimize/restore, internal scrolling, maximize/restore, keyboard navigation, close/reopen focus, reading-position history, project anchors, the Context Relay article, clipboard actions, the portrait, panda greeting, keyboard and touch interaction, email copy, no-JavaScript reading, 404s and WCAG A/AA rules. Reports and screenshots are written to the ignored `.qa/` folder.
+Set `BASE_URL` if the server uses another port. `PLAYWRIGHT_EXECUTABLE_PATH` can select an installed browser. Browser checks cover desktop, 320px and short landscape layouts, both appearances, keyboard theme switching, dark startup and theme continuity across folders, fixed icon positions, window dragging and keyboard placement, project order and artwork, window reset, minimize/restore, internal scrolling, maximize/restore, keyboard navigation, close/reopen focus, reading-position history, project anchors, the Context Relay article, clipboard actions, the portrait, panda greeting, keyboard and touch interaction, email copy, no-JavaScript reading, 404s and WCAG A/AA rules. Reports and screenshots are written to the ignored `.qa/` folder.
 
 The existing Vercel integration deploys `main`. Branch pushes create previews. No new hosting account or deployment credentials are required.
 

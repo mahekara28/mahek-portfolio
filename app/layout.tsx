@@ -38,7 +38,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" data-theme="dark" suppressHydrationWarning className={`${text.variable} ${display.variable}`}>
+    <html lang="en" data-theme="dark" className={`${text.variable} ${display.variable}`}>
       <body>
         <ThemeProvider>
           <PipVoiceProvider>
