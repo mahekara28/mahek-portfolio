@@ -58,6 +58,9 @@ try {
   await expect(panda).toContainText("Hi!");
   await expect(panda).toHaveAttribute("data-eating", "false");
   await expect.poll(() => greeting.evaluate(clip => clip.ended)).toBe(true);
+  const portrait = page.locator(".md-photo-print img");
+  await expect(portrait).toHaveAttribute("alt", /chin resting on her hand/);
+  assert(await portrait.evaluate(image => image.naturalHeight > 0 && image.naturalHeight === image.naturalWidth), "Portrait image is square");
   await expect(folders()).toBeVisible();
   await expect(page.locator(".md-window")).toBeVisible();
   await page.reload({ waitUntil: "domcontentloaded" });
@@ -86,6 +89,8 @@ try {
     await expect(page.locator(".md-signature")).toBeInViewport();
     const pet = await page.locator("[data-eating]").boundingBox();
     const imageBox = await page.locator(".md-photo-print").boundingBox();
+    const aspect = await page.locator(".md-photo-print").evaluate(el => el.offsetWidth / el.offsetHeight);
+    assert(Math.abs(aspect - 1) < .015, "Keep the original square frame on every screen");
     assert(pet.x > imageBox.x + imageBox.width / 2 && pet.x + pet.width <= bounds.x + bounds.width, "Pip sits on the right of the photo inside the window");
     if (viewport.width === 320) await page.screenshot({ path: ".qa/about-small-phone.png", animations: "disabled" });
     if (viewport.width === 360) await page.screenshot({ path: ".qa/about-phone.png", animations: "disabled" });

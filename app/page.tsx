@@ -29,7 +29,7 @@ export default function HomePage() {
         </div>
         <div className="md-portrait-composition">
           <DeskPanda>
-            <Image src={portrait} alt="Mahek Ara, with a small pink flower in her hair" sizes="(max-width: 640px) 160px, 280px" preload />
+            <Image src={portrait} alt="Mahek Ara smiling with her chin resting on her hand" sizes="(max-width: 640px) 160px, 280px" placeholder="blur" preload />
           </DeskPanda>
         </div>
       </div>

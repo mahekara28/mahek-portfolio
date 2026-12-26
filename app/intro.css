@@ -199,6 +199,11 @@
   .md-about-links { margin-top:15px; }
   .md-portrait-composition { width:min(21cqw,66cqh); margin-bottom:32px; }
 }
+@container about-panel (max-height:350px) and (max-width:365px) {
+  .md-bio, .md-about-links { margin-top:9px; }
+  .md-bio { line-height:1.38; }
+  .md-bio p + p { margin-top:5px; }
+}
 @container about-panel (max-height:300px) {
   .md-about { padding:6px 4cqw; }
   .md-signature { margin-block:3px 6px; }

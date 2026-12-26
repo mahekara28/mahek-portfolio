@@ -27,7 +27,7 @@ export const metadata: Metadata = {
     siteName: "Mahek Ara", type: "website",
     title: "Mahek Ara — Developer Relations & AI tools",
     description,
-    images: [{ url: "/images/mahek-ara.jpg", width: 400, height: 400, alt: "Mahek Ara" }],
+    images: [{ url: "/images/mahek-ara.jpg", width: 900, height: 900, alt: "Mahek Ara" }],
   },
 };
 
