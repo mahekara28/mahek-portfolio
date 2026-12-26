@@ -560,6 +560,12 @@ try {
     }
     await phone.close();
   }
+  // A genuine tap during the wave can recover blocked audio. Later clicks
+  // on unrelated content must stay quiet, as checked above.
+  const duringWave = await openTouchHome();
+  await duringWave.locator(".md-bio").tap();
+  await expect.poll(() => duringWave.locator("audio").evaluate(clip => clip.ended)).toBe(true);
+  await duringWave.close();
   // The intro continues without a sound prompt when autoplay is denied.
   const touchPage = await openTouchHome();
   const touchContext = touchPage.context();

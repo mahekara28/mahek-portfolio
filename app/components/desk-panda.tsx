@@ -95,6 +95,24 @@ export function DeskPanda({ children }: { children: ReactNode }) {
   }, [sayHi]);
 
   useEffect(() => {
+    if (phase !== "welcome") return;
+    // Only retry a refused greeting while the initial "Hi!" is visible.
+    // Pip and the portrait already handle their own clicks.
+    function retry(event: MouseEvent | KeyboardEvent) {
+      if (!event.isTrusted || document.hidden) return;
+      if (event instanceof KeyboardEvent && (event.repeat || !["Tab", "Enter", " "].includes(event.key))) return;
+      if (event.target instanceof Element && event.target.closest(".md-photo-print, [data-eating]")) return;
+      sayHi("retry");
+    }
+    document.addEventListener("click", retry, true);
+    document.addEventListener("keydown", retry, true);
+    return () => {
+      document.removeEventListener("click", retry, true);
+      document.removeEventListener("keydown", retry, true);
+    };
+  }, [phase, sayHi]);
+
+  useEffect(() => {
     const { phase } = animation;
     if (phase === "idle") return;
     const next = phase === "hello" ? "munch" : "idle";
