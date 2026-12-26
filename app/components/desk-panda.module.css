@@ -45,13 +45,16 @@
 .happy, .crumb { opacity:0; }
 .panda[data-eating=true] .happy { opacity:1; }
 .panda[data-eating=true] .eyes { opacity:0; }
-@media (prefers-reduced-motion:no-preference) {
+@media (min-width:701px) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
   .panda { animation:appear .62s .3s var(--ease-out) backwards; }
-  .eyes { transform-origin:84px 50px; animation:blink 3.2s infinite; }
-  .panda[data-eating=false]:is(:hover,:focus-visible) .head { transform:translateY(-2px) rotate(-6deg); }
-  .panda[data-eating=false]:is(:hover,:focus-visible) .paw { transform:rotate(-36deg) translateY(-5px); }
+  .panda[data-phase=idle]:is(:hover,:focus-visible) .head { transform:translateY(-2px) rotate(-6deg); }
+  .panda[data-phase=idle]:is(:hover,:focus-visible) .paw { transform:rotate(-36deg) translateY(-5px); }
   .panda:is(:hover,:focus-visible) .feed svg { transform:translate(4px,-2px); }
-  .panda[data-phase=hello] .head { transform:translateY(-3px) rotate(-6deg); }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .eyes { transform-origin:84px 50px; animation:blink 3.2s infinite; }
+  .panda:is([data-phase=welcome],[data-phase=hello]) .head { transform:translateY(-3px) rotate(-6deg); }
+  .panda[data-phase=welcome] .paw { animation:wave .34s ease-in-out 3; }
   .panda[data-phase=hello] .paw { animation:wave .27s ease-in-out 2; }
   .panda[data-phase=munch] .head { animation:munch .45s ease-in-out 4; }
   .panda[data-phase=munch] .bamboo { transform:rotate(-53deg) translate(-3px,-2px); }

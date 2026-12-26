@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import styles from "./desk-panda.module.css";
 
 function Panda() {
@@ -68,28 +68,53 @@ function Panda() {
   );
 }
 
-export function DeskPanda({ children }: { children: ReactNode }) {
-  const [phase, setPhase] = useState<"idle" | "hello" | "munch">("idle");
-  const greeting = useRef<HTMLAudioElement>(null);
-  const eating = phase !== "idle";
+const duration = { welcome: 1600, hello: 540, munch: 1860 };
 
-  useEffect(() => {
+export function DeskPanda({ children }: { children: ReactNode }) {
+  const [phase, setPhase] = useState<"idle" | keyof typeof duration>("idle");
+  const [needsTap, setNeedsTap] = useState(false);
+  const greeting = useRef<HTMLAudioElement>(null);
+  const eating = phase === "hello" || phase === "munch";
+
+  useLayoutEffect(() => {
     const clip = greeting.current;
-    return () => clip?.pause();
+    if (!clip) return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    function welcome() {
+      if (!clip?.paused || signal.aborted) return;
+      if (document.hidden) {
+        document.addEventListener("visibilitychange", welcome, { once: true, signal });
+        return;
+      }
+      setPhase("welcome");
+      void clip.play().catch(error => {
+        if (!signal.aborted && error.name === "NotAllowedError") setNeedsTap(true);
+      });
+    }
+    window.addEventListener("mahek:desktop-ready", welcome, { once: true, signal });
+    return () => {
+      controller.abort();
+      clip.pause();
+    };
   }, []);
 
   useEffect(() => {
     if (phase === "idle") return;
     const next = phase === "hello" ? "munch" : "idle";
-    const timer = setTimeout(() => setPhase(next), phase === "hello" ? 540 : 1860);
+    const timer = setTimeout(() => setPhase(next), duration[phase]);
     return () => clearTimeout(timer);
   }, [phase]);
 
   function feed() {
-    if (eating) return;
+    // Accept another tap as soon as the voice finishes, even mid-snack.
+    if (phase === "hello") return;
     setPhase("hello");
-    // Start audio inside the user gesture. Pip still eats if playback is blocked.
-    void greeting.current?.play().catch(() => {});
+    const clip = greeting.current;
+    if (clip) {
+      clip.currentTime = 0;
+      void clip.play().then(() => setNeedsTap(false), () => {});
+    }
   }
 
   return (
@@ -99,16 +124,16 @@ export function DeskPanda({ children }: { children: ReactNode }) {
         {children}
       </button>
       <button className={styles.panda} type="button" data-eating={eating} data-phase={phase}
-        onClick={feed} aria-label="Feed Pip bamboo and hear a hello">
+        onClick={feed} aria-label={needsTap ? "Say hi and feed Pip bamboo" : "Feed Pip bamboo and hear a hello"}>
         <Panda />
         <span className={styles.feed} aria-hidden="true">
-          {phase === "hello" ? "Hi!" : eating ? "Yum!" : "Feed Pip"}
+          {phase === "welcome" || phase === "hello" ? "Hi!" : eating ? "Yum!" : needsTap ? "Say hi" : "Feed Pip"}
           <svg viewBox="0 0 58 25" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
             <path d="M2 11C15 23 43 22 54 4M44 6Q48 6 55 3L54 13" />
           </svg>
         </span>
       </button>
-      <audio ref={greeting} src="/audio/pip-hi.wav" preload="none" aria-hidden="true" />
+      <audio ref={greeting} src="/audio/pip-hi.wav" preload="auto" aria-hidden="true" />
     </>
   );
 }

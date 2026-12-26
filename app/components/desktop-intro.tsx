@@ -2,7 +2,7 @@
 
 import { ArrowRight, Terminal } from "lucide-react";
 import { useSelectedLayoutSegment } from "next/navigation";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import { PixelFlower } from "./pixel-flower";
 
 export function DesktopIntro() {
@@ -11,6 +11,11 @@ export function DesktopIntro() {
   // starts the sequence, including a deliberate reload of the homepage.
   const [playing, setPlaying] = useState(segment === null);
   const panel = useRef<HTMLButtonElement>(null);
+  const finish = useCallback(() => {
+    setPlaying(false);
+    // Dispatch synchronously so a tap on "Skip intro" can play the greeting.
+    window.dispatchEvent(new Event("mahek:desktop-ready"));
+  }, []);
 
   useLayoutEffect(() => {
     const button = panel.current;
@@ -18,7 +23,7 @@ export function DesktopIntro() {
     const controller = new AbortController();
     const { signal } = controller;
     function dismiss() {
-      if (!signal.aborted) setPlaying(false);
+      if (!signal.aborted) finish();
     }
 
     // Follow the actual CSS timeline, so a slow hydration, cancellation or
@@ -63,12 +68,12 @@ export function DesktopIntro() {
       if (event.target !== button) dismiss();
     }, { signal });
     return () => controller.abort();
-  }, [playing]);
+  }, [playing, finish]);
 
   if (!playing || segment !== null) return null;
 
   return (
-    <button ref={panel} type="button" className="md-welcome" aria-label="Skip intro" onClick={() => setPlaying(false)}>
+    <button ref={panel} type="button" className="md-welcome" aria-label="Skip intro" onClick={finish}>
       <span className="md-welcome-center" aria-hidden="true">
         <svg className="md-welcome-mark" viewBox="0 0 64 64">
           <PixelFlower />
