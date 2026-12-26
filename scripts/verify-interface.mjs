@@ -7,7 +7,11 @@ import { notes, readingTime } from "../app/lib/writing.ts";
 
 const baseURL = process.env.BASE_URL || "http://127.0.0.1:3000";
 await mkdir(".qa", { recursive: true });
-const browser = await chromium.launch({ headless: true, ...(process.env.PLAYWRIGHT_EXECUTABLE_PATH ? { executablePath: process.env.PLAYWRIGHT_EXECUTABLE_PATH } : {}) });
+const browser = await chromium.launch({
+  headless: true,
+  args: ["--autoplay-policy=no-user-gesture-required"],
+  ...(process.env.PLAYWRIGHT_EXECUTABLE_PATH ? { executablePath: process.env.PLAYWRIGHT_EXECUTABLE_PATH } : {}),
+});
 const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: "light" });
 await context.addInitScript(() => localStorage.setItem("theme", "light"));
 await context.grantPermissions(["clipboard-read", "clipboard-write"], { origin: baseURL });
@@ -45,15 +49,22 @@ async function layout(label) {
 }
 try {
   const intro = page.getByRole("button", { name: "Skip intro" });
+  const panda = page.getByRole("button", { name: "Feed Pip bamboo" });
+  const greeting = page.locator("main audio");
   await page.goto(baseURL + "/", { waitUntil: "domcontentloaded" });
   await expect(intro).toBeVisible();
   await expect(intro).toBeHidden();
+  await expect(panda).toHaveAttribute("data-phase", "welcome");
+  await expect(panda).toContainText("Hi!");
+  await expect(panda).toHaveAttribute("data-eating", "false");
+  await expect.poll(() => greeting.evaluate(clip => clip.ended)).toBe(true);
   await expect(folders()).toBeVisible();
   await expect(page.locator(".md-window")).toBeVisible();
   await page.reload({ waitUntil: "domcontentloaded" });
   await expect(intro).toHaveAttribute("data-aligned", "true");
   await intro.press("Escape");
   await expect(intro).toBeHidden();
+  await expect(panda).toHaveAttribute("data-phase", "welcome");
   await expect(page).toHaveURL(baseURL + "/");
   await expect(page.locator(".md-window")).toBeVisible();
   await visit("/");
@@ -82,14 +93,11 @@ try {
   }
   await page.setViewportSize({ width: 1440, height: 900 });
   await expect(page.getByText("ASCII", { exact: true })).toHaveCount(0);
-  const greeting = page.locator("main audio");
   await expect(greeting).toHaveAttribute("src", "/audio/pip-hi.wav");
-  assert(await greeting.evaluate(clip => clip.paused && !clip.autoplay && !clip.currentTime));
   for (const phrase of ["AI agents", "voice AI", "devtools", "human API between two AIs"]) {
     await expect(page.locator(".md-bio")).toContainText(phrase);
   }
   assert((await page.locator(".md-bio").innerText()).split(/\s+/).length < 45);
-  const panda = page.getByRole("button", { name: "Feed Pip bamboo" });
   await page.locator(".md-photo-print").focus();
   await page.keyboard.press("Enter");
   await expect(panda).toHaveAttribute("data-eating", "true");
@@ -106,6 +114,7 @@ try {
   await folders().getByRole("link", { name: "About me" }).click();
   await expect(page).toHaveURL(baseURL + "/");
   await expect(page.locator(".md-welcome")).toHaveCount(0);
+  await expect(panda).toHaveAttribute("data-phase", "idle");
   await visit("/");
   const photo = page.locator(".md-photo-print");
   const restingPhoto = await photo.evaluate(el => getComputedStyle(el).transform);
@@ -405,13 +414,15 @@ try {
     assert.deepEqual(await page.locator(".md-window-bar").boundingBox(), barBefore, "Window controls stay in place");
     await content.focus();
     const beforePageDown = await content.evaluate(el => el.scrollTop);
-    const keyboardScrollEnded = content.evaluate(el => new Promise((resolve, reject) => {
-      const timeout = setTimeout(() => reject(new Error("Keyboard scroll did not finish")), 5000);
-      el.addEventListener("scrollend", () => { clearTimeout(timeout); resolve(true); }, { once: true });
-    }));
+    // Install the listener before sending the key. A short scroll can finish
+    // while Playwright is still resolving the locator on a busy machine.
+    await content.evaluate(el => {
+      window.keyboardScrollEnded = false;
+      el.addEventListener("scrollend", () => { window.keyboardScrollEnded = true; }, { once: true });
+    });
     await page.keyboard.press("PageDown");
-    await keyboardScrollEnded;
     await expect.poll(() => content.evaluate(el => el.scrollTop)).toBeGreaterThan(beforePageDown);
+    await expect.poll(() => page.evaluate(() => window.keyboardScrollEnded)).toBe(true);
     await page.getByRole("button", { name: "Maximize window", exact: true }).click();
     await expect(frame).toHaveAttribute("data-maximized", "true");
     assert.deepEqual(await frame.boundingBox(), { x: 0, y: 0, ...viewport }, "Maximize fills the viewport");
@@ -453,20 +464,28 @@ try {
     await page.keyboard.press("Enter");
     await expect(page.locator(".md-window")).toHaveAttribute("data-maximized", "false");
   }
-  // Touch movement leaves the icons anchored and does not activate them.
+  // An autoplay refusal still leaves a working greeting on the first tap.
   const touchContext = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   const touchPage = await touchContext.newPage();
-  await touchPage.goto(baseURL + "/", { waitUntil: "networkidle" });
-  const touchIntro = touchPage.getByRole("button", { name: "Skip intro" });
-  if (await touchIntro.isVisible()) await touchIntro.tap();
-  await expect(touchIntro).toBeHidden();
+  await touchPage.addInitScript(() => {
+    const play = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function () {
+      HTMLMediaElement.prototype.play = play;
+      return Promise.reject(new DOMException("Tap to play", "NotAllowedError"));
+    };
+  });
+  await touchPage.goto(baseURL + "/", { waitUntil: "domcontentloaded" });
   const mobilePanda = touchPage.getByRole("button", { name: "Feed Pip bamboo" });
-  await touchPage.locator(".md-photo-print img").tap();
+  await expect(mobilePanda).toHaveAttribute("data-phase", "welcome");
+  await expect(mobilePanda).toContainText("Say hi");
+  await mobilePanda.tap();
   await expect(mobilePanda).toHaveAttribute("data-eating", "true");
   await expect.poll(() => touchPage.locator("main audio").evaluate(clip => clip.currentTime)).toBeGreaterThan(0);
   await expect(mobilePanda).toHaveAttribute("data-eating", "false");
-  await mobilePanda.tap();
+  await expect(mobilePanda).toContainText("Feed Pip");
+  await touchPage.locator(".md-photo-print img").tap();
   await expect(mobilePanda).toHaveAttribute("data-eating", "true");
+  // Touch movement leaves the icons anchored and does not activate them.
   const touchIcon = touchPage.locator('[data-open="contact"]');
   const touchStart = await touchIcon.boundingBox();
   const touchClient = await touchContext.newCDPSession(touchPage);
@@ -477,6 +496,23 @@ try {
   assert.deepEqual(await touchIcon.boundingBox(), touchStart, "Touch gesture leaves the icon anchored");
   assert.equal(touchContext.pages().length, 1, "Touch gesture does not open an external tab");
   await expect(touchPage).toHaveURL(baseURL + "/");
+  // Use raw coordinates. Locator.tap() would wait for overlays and hide lost taps.
+  const targets = await touchPage.locator(".md-shortcut").evaluateAll(links => {
+    window.folderClicks = [];
+    return links.map(link => {
+      link.addEventListener("click", () => window.folderClicks.push(link.pathname));
+      const box = link.getBoundingClientRect();
+      return { path: link.pathname, x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    });
+  });
+  const sequence = [1, 2, 3, 1, 0, 2, 3].map(index => targets[index]);
+  for (const { x, y } of sequence) {
+    await touchPage.touchscreen.tap(x, y);
+    await touchPage.waitForTimeout(120);
+  }
+  await expect(touchPage.locator(".md-contact")).toBeVisible();
+  assert.deepEqual(await touchPage.evaluate(() => window.folderClicks), sequence.map(item => item.path));
+  await expect(touchIcon).toHaveAttribute("aria-current", "page");
   // A narrow viewport gets an accessible default arrangement rather than stranded controls.
   await touchPage.setViewportSize({ width: 320, height: 760 });
   await expect.poll(() => touchIcon.evaluate(el => el.style.transform)).toBe("");
