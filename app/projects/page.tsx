@@ -8,7 +8,7 @@ import { HandoffExample } from "../components/handoff-example";
 import "./projects.css";
 
 export const metadata: Metadata = {
-  title: "Selected work",
+  title: "Projects",
   description: "Explore Context Relay, Handoff Guard, Aura for LinkedIn and Build, Buy or Borrow.",
 };
 
@@ -50,7 +50,7 @@ const selected = [
 export default function ProjectsPage() {
   return (
     <main id="main" className="md-paper-view md-project-view" tabIndex={-1}>
-      <h1>Selected projects</h1>
+      <h1>Projects</h1>
       <div className="md-projects">
         {selected.map((item, index) => {
           const project = projects.find(entry => entry.id === item.id)!;

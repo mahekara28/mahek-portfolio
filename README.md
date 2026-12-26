@@ -51,7 +51,7 @@ The menu-bar control switches between Graphite and Soft ivory. The choice persis
 - Handoff Guard opens with a three-step example. Correct the conflicting wording, approve that revision and reset the comparison. This local illustration makes no model requests and releases no data. The demo and walkthrough open the project’s own site.
 - Hover over the envelope on Contact to lift its letter. Select it to open a new email. You can also copy the address.
 
-Selected work uses the Context Relay npm banner from its repository in a theme-matched, mobile-aware cover. Aura uses its four-theme gallery. Build, Buy or Borrow uses a new cover composed from a real sample screenshot of its scenario studio. The project covers, source files and provenance are recorded in [`public/projects/ASSETS.md`](public/projects/ASSETS.md).
+The Projects page uses the npm banner from the Context Relay repository, Aura’s four-theme gallery and a screenshot of the Build, Buy or Borrow scenario studio. See [`public/projects/ASSETS.md`](public/projects/ASSETS.md) for the covers and their sources.
 
 - `app/lib/writing.ts`: the cloud-workload, agent-latency, Context Relay and inference evaluation articles, source references and reading-time calculation.
 - `public/images/agent-cloud-workload/`: the author’s original architecture illustration, served locally.

@@ -248,6 +248,7 @@ try {
   await page.getByRole("link", { name: "Close window", exact: true }).click();
   await expect(folders().getByRole("link", { name: "Writing", exact: true })).toBeFocused();
   await folders().getByRole("link", { name: "Projects", exact: true }).click();
+  await expect(page.locator(".md-project-view h1")).toHaveText("Projects");
   await expect(page.locator(".md-projects")).toHaveCSS("display", "grid");
   await expect(page.locator(".md-projects .md-project:visible")).toHaveCount(4);
   const ids = await page.locator("main article").evaluateAll(cards => cards.map(card => card.id));
