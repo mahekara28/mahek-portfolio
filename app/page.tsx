@@ -13,8 +13,8 @@ export default function HomePage() {
           <h1 className="md-signature">Mahek Ara</h1>
           <div className="md-bio">
             <p>Most of my rabbit holes start with “Can’t I just automate this?”</p>
-            <p>I tinker with <em>AI agents</em>, <em>voice AI</em> and <em>devtools</em>, then write the guide I wish I’d found two hours earlier.</p>
-            <p>Somehow, I’m still the <em>human API</em> between two AIs.</p>
+            <p>I tinker with AI agents, voice AI and devtools, then write the guide I wish I’d found two hours earlier.</p>
+            <p>Somehow, I’m still the human API between two AIs.</p>
           </div>
           <div className="md-about-links">
             <Link className="md-primary-link" href="/blog">
