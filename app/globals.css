@@ -293,11 +293,6 @@ main:focus { outline:none; }
 .md-earlier > p { color:var(--paper-muted); font-size:13px; margin:0 0 20px; }
 .md-project p { font-size:14px; }
 .md-project-links a, .md-contact-links a, .text-link, .md-email { text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:5px; }
-.md-project-details { font-size:13px; margin:22px 0 0; }
-.md-project-details summary { cursor:pointer; padding:8px 0; }
-.md-project-details p { margin:8px 0 16px; }
-.md-project-details ul { list-style:none; padding:0; display:flex; flex-wrap:wrap; gap:10px 18px; }
-.md-project-details a { text-decoration:underline; text-underline-offset:4px; }
 .md-article-nav { display:flex; justify-content:space-between; align-items:center; gap:16px; margin-bottom:32px; font-size:13px; }
 .md-article h1 { font:500 clamp(34px,4vw,48px)/1.15 var(--font-heading),Arial,sans-serif; letter-spacing:-.035em; max-width:22ch; margin:0 0 18px; }
 .md-article-meta { font-size:12px; color:var(--paper-muted); display:flex; flex-wrap:wrap; gap:8px 18px; margin-bottom:32px; }

@@ -29,14 +29,14 @@
 @keyframes md-rise { from { opacity:0; transform:translateY(9px); } }
 
 /* An underline stays visible even before the colored stroke draws in. */
-:is(.md-project-links,.md-contact-links,.md-project-details,.md-article-nav,.md-article-body) a:not(:has(img)),
+:is(.md-project-links,.md-contact-links,.md-article-nav,.md-article-body) a:not(:has(img)),
 .md-email, .md-rest-return, .text-link {
   text-decoration:underline 1px color-mix(in srgb,currentColor 48%,transparent);
   text-underline-offset:4px;
   background:linear-gradient(var(--accent),var(--accent)) no-repeat 0 100% / 0 1px;
   transition:background-size .32s var(--ease-out),color .25s,text-decoration-color .2s;
 }
-:is(.md-project-links,.md-contact-links,.md-project-details,.md-article-nav,.md-article-body) a:not(:has(img)):is(:hover,:focus-visible),
+:is(.md-project-links,.md-contact-links,.md-article-nav,.md-article-body) a:not(:has(img)):is(:hover,:focus-visible),
 :is(.md-email,.md-rest-return,.text-link):is(:hover,:focus-visible) {
   background-size:100% 1px;
   text-decoration-color:transparent;
@@ -44,20 +44,20 @@
 }
 .md-article-toc a { transition:color .2s,background-color .2s,border-color .2s; }
 .md-article-toc a:is(:hover,:focus-visible) { color:var(--accent); border-color:currentColor; background:var(--hover); }
-.md-article-body h2, .md-project h2, summary, .md-window-title { transition:color .2s; }
+.md-article-body h2, .md-case-title, summary, .md-window-title { transition:color .2s; }
 :is(.md-article-body h2,summary):is(:hover,:focus-visible),
-.md-project:is(:hover,:focus-within) h2, .md-window-drag:is(:hover,:focus-visible) .md-window-title { color:var(--accent); }
+.md-project:is(:hover,:focus-within) .md-case-title, .md-window-drag:is(:hover,:focus-visible) .md-window-title { color:var(--accent); }
 .md-theme-toggle svg, .md-reset-layout svg, .md-window-control span { transition:transform .38s var(--spring); }
 .md-window-control svg { transition:opacity .16s; }
 .icon-button { transition:color .2s,background-color .2s; border-radius:8px; }
 .icon-button:is(:hover,:focus-visible) { color:var(--accent); background:var(--hover); }
-.md-post h2 span, .md-project h2 a {
+.md-post h2 span, .md-case-title a {
   background:linear-gradient(currentColor,currentColor) no-repeat left bottom / 0 1px;
   transition:color .25s,background-size .38s var(--ease-out);
   box-decoration-break:clone;
   -webkit-box-decoration-break:clone;
 }
-.md-post:is(:hover,:focus-visible) h2 span, .md-project h2 a:is(:hover,:focus-visible) {
+.md-post:is(:hover,:focus-visible) h2 span, .md-case-title a:is(:hover,:focus-visible) {
   color:var(--accent);
   background-size:100% 1px;
 }

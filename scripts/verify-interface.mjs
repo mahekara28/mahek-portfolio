@@ -289,13 +289,21 @@ try {
   await expect(guard.locator(".guard-status")).toHaveText("Conflict found");
   await expect(guard.locator(".guard-example")).toBeVisible();
   await expect(page.locator("#context-relay")).toContainText("Public npm beta");
-  const firstCover = page.locator("#context-relay .md-project-cover");
+  const relay = page.getByRole("group", { name: /Trace the retention rule/ });
+  await expect(relay.locator("#relay-source")).toContainText("30 days");
+  await relay.getByRole("radio", { name: "Source" }).focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(relay.locator("#relay-review")).toBeVisible();
+  await expect(relay.locator("#relay-review")).toContainText("7 days");
+  await page.keyboard.press("ArrowRight");
+  await expect(relay.locator("#relay-packet")).toBeVisible();
+  await expect(relay.locator("#relay-packet")).toContainText("user-correction-7");
+  await expect(relay.locator("#relay-source")).toBeHidden();
+  const firstCover = page.locator("#aura-linkedin .md-project-cover");
   await firstCover.hover({ position: { x: 35, y: 35 } });
   await expect(firstCover).not.toHaveCSS("transform", "none");
   await expect(firstCover.locator(".md-cover-action")).toHaveCSS("opacity", "1");
   await expect(page.locator("#context-relay .md-demo-link")).toHaveAttribute("href", "/blog/context-relay#demo");
-  await expect(page.locator("#context-relay .md-project-art--dark img")).toBeVisible();
-  await expect(page.locator("#context-relay .md-project-art--light img")).toBeHidden();
   await expect(page.locator("#aura-linkedin")).toContainText("Unpacked Chrome extension");
   await expect(page.locator("#aura-linkedin img")).toBeVisible();
   await expect(page.locator("#build-buy-borrow img")).toBeVisible();
@@ -303,11 +311,10 @@ try {
     assert(await image.evaluate(node => node.complete && node.naturalWidth > 0), "Project artwork loads");
   }
   await appearance("light");
-  await expect(page.locator("#context-relay .md-project-art--light img")).toBeVisible();
-  await expect(page.locator("#context-relay .md-project-art--dark img")).toBeHidden();
+  await relay.getByRole("radio", { name: "Review" }).check();
+  await expect(relay.locator("#relay-review")).toBeVisible();
   await appearance("dark");
-  await page.locator("#context-relay summary").click();
-  await expect(page.locator("#context-relay")).toContainText(/live model-quality evaluation remains pending/i);
+  await expect(page.locator(".md-projects")).not.toContainText("Implementation & limits");
   // A hash change on the same page has no HTTP response to inspect.
   const auraURL = baseURL + "/projects#aura-linkedin";
   await page.goto(auraURL);
