@@ -85,7 +85,7 @@ export function DesktopIntro() {
         </span>
         <span className="md-welcome-role">
           <Terminal size={17} strokeWidth={2.5} />
-          <span>Developer Relations</span>
+          <span>AI &amp; developer tools</span>
         </span>
       </span>
       <span className="md-welcome-skip" aria-hidden="true">Skip intro <ArrowRight size={15} /></span>

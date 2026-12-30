@@ -15,18 +15,18 @@ const text = localFont({
 
 const display = localFont({ src: "../public/fonts/fraunces-latin.woff2", weight: "100 900", variable: "--font-display", display: "swap" });
 
-const description = "I’m Mahek. I tinker with AI agents, voice AI and devtools, then write the guide I wish I’d found two hours earlier.";
+const description = "I’m Mahek Ara. I experiment with AI agents to understand the decisions they make, and I want to build developer tools that help people do the same.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://mahekara.vercel.app"),
   title: {
-    default: "Mahek Ara — Developer Relations & AI tools",
+    default: "Mahek Ara — AI & developer tools",
     template: "%s | Mahek Ara",
   },
   description,
   openGraph: {
     siteName: "Mahek Ara", type: "website",
-    title: "Mahek Ara — Developer Relations & AI tools",
+    title: "Mahek Ara — AI & developer tools",
     description,
     images: [{ url: "/images/mahek-ara.jpg", width: 900, height: 900, alt: "Mahek Ara" }],
   },

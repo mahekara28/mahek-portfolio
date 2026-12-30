@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
 import { chromium, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import { projects, links } from "../app/lib/content.ts";
+import { links } from "../app/lib/content.ts";
 import { notes, readingTime } from "../app/lib/writing.ts";
 
 const baseURL = process.env.BASE_URL || "http://127.0.0.1:3000";
@@ -116,10 +116,11 @@ try {
   await page.setViewportSize({ width: 1440, height: 900 });
   await expect(page.getByText("ASCII", { exact: true })).toHaveCount(0);
   await expect(greeting).toHaveAttribute("src", "/audio/pip-hi.wav");
-  for (const phrase of ["AI agents", "voice AI", "devtools", "human API between two AIs"]) {
+  for (const phrase of ["experimenting with AI agents", "I want to keep building developer tools"]) {
     await expect(page.locator(".md-bio")).toContainText(phrase);
   }
   assert((await page.locator(".md-bio").innerText()).split(/\s+/).length < 45);
+  await expect(page.locator(".md-bio :is(a,em,strong,b,mark,u)")).toHaveCount(0);
   await page.locator(".md-photo-print").focus();
   await page.keyboard.press("Enter");
   await expect(panda).toHaveAttribute("data-eating", "true");
@@ -147,7 +148,9 @@ try {
   await page.getByRole("button", { name: "Switch color theme" }).hover();
   await expect(page.locator(".md-grid-focus")).not.toHaveAttribute("data-visible");
   await expect(page.locator("h1")).toHaveText("Mahek Ara");
-  for (const project of projects) assert(!(await page.locator("main").innerText()).includes(project.title), "Projects stay in their folder");
+  await expect(page.getByRole("link", { name: "My work", exact: true })).toHaveAttribute("href", "/projects");
+  await expect(page.locator("main")).not.toContainText("Context Relay");
+  await expect(page.locator('main a[href^="/projects#"]')).toHaveCount(0);
   assert(await page.getByRole("img", { name: /Mahek Ara/ }).evaluate(image => image.complete && image.naturalWidth > 0), "Portrait loads");
   await expect(page.locator(".md-app-icon")).toHaveCount(4);
   await expect(folders().getByRole("link", { name: "Resume", exact: true })).toHaveCount(0);

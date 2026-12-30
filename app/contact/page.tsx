@@ -26,7 +26,7 @@ export default function ContactPage() {
       </a>
       <p className="md-eyebrow">Contact</p>
       <h1>Let’s talk.</h1>
-      <p className="md-intro">Have a question about a project or an idea for a developer guide? I’d love to hear what you’re building.</p>
+      <p className="md-intro">Working on an AI tool that’s easier to demo than to explain? Send me the repo, the docs, or the step where people get stuck.</p>
       <div className="md-email-row">
         <a className="md-email" href={links.email}>{email}</a>
         <CopyButton label="Copy email address" text={email} />
