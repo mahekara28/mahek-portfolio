@@ -13,6 +13,18 @@ export default function BlogPage() {
         <h1>Writing</h1>
         <span><Library aria-hidden="true" size={17} strokeWidth={1.6} /> {notes.length} articles</span>
       </header>
+      <Link className="md-trace-feature" href="/blog/agent-latency#reconstruct-the-wait">
+        <div>
+          <span className="md-trace-label">Agent latency · worked example</span>
+          <h2>Where the twelve seconds went.</h2>
+          <span className="md-trace-read">Inspect the trace <ArrowRight size={15} aria-hidden="true" /></span>
+        </div>
+        <div className="md-trace-figure">
+          <div className="md-trace-scale" aria-hidden="true"><span>0 s</span><span>12 s</span></div>
+          <div className="md-trace-meter" aria-hidden="true"><i /><i /><i /></div>
+          <div className="md-trace-key"><span>Model 3 s</span><span>Tools 8 s</span><span>Other 1 s</span></div>
+        </div>
+      </Link>
       <div className="md-posts" role="list" aria-label="Articles">
         {notes.map(note => (
           <div role="listitem" key={note.slug}>

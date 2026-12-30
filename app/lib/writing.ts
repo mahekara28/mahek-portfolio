@@ -365,11 +365,10 @@ export const notes: Note[] = [
         paragraphs: [
           "For each candidate, I would report successful requests per second that satisfy both latency targets. That is the useful throughput for this product, rather than raw generated tokens per second. My working cost measure is total inference spend during the observation window divided by the number of successful, target-compliant requests. The numerator includes token or compute charges, warm capacity, platform fees and any separately billed supporting infrastructure. The denominator excludes errors and requests that miss the agreed target, but the report still shows those failures explicitly.",
           "That calculation should be repeated at normal load, peak load and after idle. A low per-token price can coexist with high queue delay. An always-warm deployment can have excellent response time and poor utilization. A scale-to-zero path can look cheap until cold-start failures are counted. The right result is a feasible region: which options meet the workload contract, and at what fully loaded cost?",
-          "I made a blank run sheet for this analysis. It records assumptions, measured p50 and p95 values, errors, spend, evidence links and open questions in one row per run. It contains no invented benchmark results."
+          "For each run, I would keep the assumptions beside the measured p50 and p95 values, errors and spend. That makes it possible to revisit a surprising result and see exactly what changed."
         ],
         example: { label: "Decision metric, computed for each comparable run", text: "qualified_request_cost = total_inference_spend / successful_requests_meeting_both_latency_targets\n\nReport alongside: error rate, p95 first-token time, p95 end-to-end time, and qualified requests per second." },
         references: [
-          { title: "Download the blank inference run sheet", href: "/downloads/inference-run-sheet.csv" },
           { title: "vLLM goodput and latency metrics", href: "https://docs.vllm.ai/en/latest/benchmarking/cli/" }
         ]
       },
